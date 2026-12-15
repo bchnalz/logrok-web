@@ -1,0 +1,245 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Blueprint (cyanotype) theme.
+ * One world: drafting paper in deep Prussian blue, chalk-white line work,
+ * cyan as the single accent for actions & selection, and three state inks.
+ */
+:root {
+  --radius: 0.25rem;
+
+  --paper: oklch(0.285 0.078 253);
+  --paper-deep: oklch(0.245 0.07 254);
+  --paper-raised: oklch(0.315 0.08 252);
+  --grid-minor: oklch(0.86 0.06 235 / 0.055);
+  --grid-major: oklch(0.86 0.06 235 / 0.12);
+  --line: oklch(0.86 0.05 238 / 0.24);
+  --line-strong: oklch(0.9 0.05 235 / 0.5);
+  --ink: oklch(0.965 0.012 240);
+  --ink-soft: oklch(0.83 0.035 242);
+  --ink-faint: oklch(0.72 0.04 245);
+
+  --cyan: oklch(0.84 0.115 212);
+  --online: oklch(0.86 0.15 162);
+  --warn: oklch(0.87 0.14 84);
+  --danger: oklch(0.74 0.16 24);
+  --idle: oklch(0.7 0.03 250);
+
+  /* shadcn tokens mapped onto the blueprint world */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-raised);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.27 0.075 253);
+  --popover-foreground: var(--ink);
+  --primary: var(--cyan);
+  --primary-foreground: oklch(0.22 0.07 255);
+  --secondary: oklch(0.36 0.08 252);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.33 0.07 252);
+  --muted-foreground: var(--ink-soft);
+  --accent: oklch(0.38 0.085 250);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: oklch(0.86 0.05 238 / 0.3);
+  --ring: var(--cyan);
+  --chart-1: var(--cyan);
+  --chart-2: var(--online);
+  --chart-3: var(--warn);
+  --chart-4: var(--danger);
+  --chart-5: var(--ink-soft);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-raised: var(--paper-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-cyan: var(--cyan);
+  --color-online: var(--online);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-idle: var(--idle);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 1px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-plot: plot 1.6s var(--ease-out-expo) infinite;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-stretch: 92%;
+    font-feature-settings: "tnum" 0;
+    /* drafting grid: 8px minor, 40px major, fixed to the sheet */
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: oklch(0.84 0.115 212 / 0.35);
+    color: var(--ink);
+  }
+  input,
+  textarea {
+    caret-color: var(--cyan);
+  }
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* Corner registration ticks drawn on a panel, like a sheet border on a drawing. */
+@utility ticks {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: var(--line-strong);
+  }
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  &::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+}
+
+/* Diagonal hatch, the blueprint way to fill an area without a solid block. */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    currentColor 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Drafting skeleton: a dashed outline being "plotted" plus a soft sweep. */
+@utility draft {
+  position: relative;
+  overflow: hidden;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: oklch(0.86 0.05 238 / 0.04);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      oklch(0.84 0.115 212 / 0.12) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: plot 1.6s var(--ease-out-expo) infinite;
+  }
+}
+
+@keyframes plot {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft::after {
+    animation: none;
+    opacity: 0.6;
+    transform: none;
+  }
+  .pulse-ring {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
