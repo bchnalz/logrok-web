@@ -26,11 +26,23 @@ function isActive(item: NavItem, path: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("lr-rail") === "1")
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("lr-rail") === "1"
+    } catch {
+      return false
+    }
+  })
   const [searchOpen, setSearchOpen] = useState(false)
   const reduce = useReducedMotion()
 
-  useEffect(() => localStorage.setItem("lr-rail", collapsed ? "1" : "0"), [collapsed])
+  useEffect(() => {
+    try {
+      localStorage.setItem("lr-rail", collapsed ? "1" : "0")
+    } catch {
+      /* storage unavailable: the rail just forgets its width */
+    }
+  }, [collapsed])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
