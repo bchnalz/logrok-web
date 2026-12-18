@@ -52,13 +52,13 @@ function Content() {
           {COLS.map((c) => {
             const items = tickets.filter((t) => t.status === c.s)
             return (
-              <section key={c.s} aria-label={c.label} className={cn("ticks rounded-sm border bg-paper-raised/50", c.s !== tab && "max-md:hidden")}>
-                <header className="hidden h-11 items-center gap-2 border-b border-dashed px-4 md:flex">
-                  <span className={cn("size-1.5 rounded-full", c.tone === "danger" ? "bg-danger" : c.tone === "warn" ? "bg-warn" : "bg-online")} />
+              <section key={c.s} aria-label={c.label} className={cn("card overflow-hidden", c.s !== tab && "max-md:hidden")}>
+                <header className="hidden h-14 items-center gap-2 bg-teal px-4 text-white md:flex">
+                  <span className={cn("size-1.5 rounded-full", c.tone === "danger" ? "bg-salmon" : c.tone === "warn" ? "bg-kuning" : "bg-mint")} />
                   <h2 className="text-sm font-semibold">{c.label}</h2>
-                  <span className="num ml-auto text-sm text-ink-soft">{items.length}</span>
+                  <span className="num ml-auto rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">{items.length}</span>
                 </header>
-                <ul className="flex max-h-none flex-col gap-2 p-2 md:max-h-[70dvh] md:overflow-y-auto">
+                <ul className="flex max-h-none flex-col gap-2 p-3 md:max-h-[70dvh] md:overflow-y-auto">
                   <AnimatePresence initial={false} mode="popLayout">
                     {items.map((t) => (
                       <TicketCard key={t.id} t={t} onOpen={() => setSel(t.id)} />
@@ -89,14 +89,18 @@ function TicketCard({ t, onOpen }: { t: Ticket; onOpen: () => void }) {
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
     >
-      <button type="button" onClick={onOpen} className="w-full rounded-sm border bg-paper-raised p-3 text-left transition-colors hover:border-line-strong">
+      <button type="button" onClick={onOpen} className="w-full rounded-xl bg-mint-50 p-3.5 text-left transition-colors hover:bg-mint">
         <div className="flex items-center gap-2 text-xs text-ink-faint">
           <span className="num">#{t.id}</span>
           <span>·</span>
           <span>{pc?.hostname}</span>
           <span className="tnum ml-auto">{fmtAgo(t.ts, now)}</span>
         </div>
-        <p className="mt-1.5 text-sm leading-snug">{t.text}</p>
+        <p className="mt-1.5 text-sm leading-snug font-semibold text-ink">{t.text}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className={cn("chip", t.priority === "tinggi" ? "bg-blush text-teal-700" : t.priority === "sedang" ? "bg-kuning-50 text-warn" : "bg-white text-ink-faint")}>Prioritas {t.priority}</span>
+          <span className="chip bg-white text-teal">{t.category}</span>
+        </div>
         <div className="mt-2 text-xs text-ink-soft">
           {t.user}
           {t.officer && <> · ditangani {t.officer}</>}
@@ -134,7 +138,7 @@ function TicketDialog({ t, onClose }: { t: Ticket | null; onClose: () => void })
                 Dilaporkan {x.user} ({x.contact}) dari {pc?.hostname}, {pc ? UNIT_NAME[pc.unit] : ""}.
               </DialogDescription>
             </DialogHeader>
-            {x.note && <p className="rounded-sm border border-dashed px-3 py-2 text-sm text-ink-soft">Catatan: {x.note}</p>}
+            {x.note && <p className="rounded-xl border px-3 py-2 text-sm text-ink-soft">Catatan: {x.note}</p>}
             <DialogFooter className="gap-2 sm:justify-between">
               <Button
                 variant="ghost"

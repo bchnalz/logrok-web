@@ -6,10 +6,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useData } from "@/data/store"
 import { usePcParam } from "@/lib/use-pc"
 
-export function matchPc(p: { hostname: string; ip: string; mac: string; user: string; inv: { serial: string }; unit: string }, q: string) {
+export function matchPc(p: { hostname: string; ip: string; mac: string; user: string; inv: { serial: string }; unit: string; room?: string }, q: string) {
   const s = q.trim().toLowerCase()
   if (!s) return true
-  return [p.hostname, p.ip, p.mac, p.user, p.inv.serial, p.unit].some((v) => v.toLowerCase().includes(s))
+  return [p.hostname, p.ip, p.mac, p.user, p.inv.serial, p.unit, p.room ?? ""].some((v) => v.toLowerCase().includes(s))
 }
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -68,7 +68,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   onOpenChange(false)
                   setQ("")
                 }}
-                className="flex min-h-12 w-full items-center gap-3 rounded-sm px-3 py-2 text-left hover:bg-ink/6 focus-visible:bg-ink/6"
+                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-teal-50 focus-visible:bg-teal-50"
               >
                 <StatusDot online={p.online} />
                 <span className="font-medium">{p.hostname}</span>

@@ -1,5 +1,4 @@
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -11,49 +10,60 @@
  * cyan as the single accent for actions & selection, and three state inks.
  */
 :root {
-  --radius: 0.25rem;
+  --radius: 0.75rem;
 
-  --paper: oklch(0.285 0.078 253);
-  --paper-deep: oklch(0.245 0.07 254);
-  --paper-raised: oklch(0.315 0.08 252);
-  --grid-minor: oklch(0.86 0.06 235 / 0.055);
-  --grid-major: oklch(0.86 0.06 235 / 0.12);
-  --line: oklch(0.86 0.05 238 / 0.24);
-  --line-strong: oklch(0.9 0.05 235 / 0.5);
-  --ink: oklch(0.965 0.012 240);
-  --ink-soft: oklch(0.83 0.035 242);
-  --ink-faint: oklch(0.72 0.04 245);
+  /* Palet "Miami Nights" (dari Jejak Anak Magang) */
+  --teal: #0f4953;
+  --teal-700: #0b3940;
+  --teal-50: #e7f0f1;
+  --salmon: #f98e6e;
+  --salmon-600: #e8714f;
+  --salmon-700: #b4492a;
+  --mint: #cbf5ef;
+  --mint-50: #e9fbf8;
+  --cream: #f9fcfb;
+  --blush: #ffcfd2;
+  --kuning: #f4bf4f;
+  --kuning-50: #fdf3dc;
 
-  --cyan: oklch(0.84 0.115 212);
-  --online: oklch(0.86 0.15 162);
-  --warn: oklch(0.87 0.14 84);
-  --danger: oklch(0.74 0.16 24);
-  --idle: oklch(0.7 0.03 250);
+  --paper: var(--cream);
+  --paper-deep: #ffffff;
+  --paper-raised: #ffffff;
+  --line: rgb(15 73 83 / 0.1);
+  --line-strong: rgb(15 73 83 / 0.22);
+  --ink: #0f2a2f;
+  --ink-soft: #4a6266;
+  --ink-faint: #5b7378;
 
-  /* shadcn tokens mapped onto the blueprint world */
-  --background: var(--paper);
+  --cyan: var(--teal);
+  --online: #1f9e86;
+  --warn: #9a6200;
+  --danger: var(--salmon-700);
+  --idle: #6b7f83;
+
+  --background: var(--cream);
   --foreground: var(--ink);
-  --card: var(--paper-raised);
+  --card: #ffffff;
   --card-foreground: var(--ink);
-  --popover: oklch(0.27 0.075 253);
+  --popover: #ffffff;
   --popover-foreground: var(--ink);
-  --primary: var(--cyan);
-  --primary-foreground: oklch(0.22 0.07 255);
-  --secondary: oklch(0.36 0.08 252);
-  --secondary-foreground: var(--ink);
-  --muted: oklch(0.33 0.07 252);
-  --muted-foreground: var(--ink-soft);
-  --accent: oklch(0.38 0.085 250);
-  --accent-foreground: var(--ink);
-  --destructive: var(--danger);
+  --primary: var(--teal);
+  --primary-foreground: #ffffff;
+  --secondary: var(--teal-50);
+  --secondary-foreground: var(--teal);
+  --muted: var(--teal-50);
+  --muted-foreground: var(--ink-faint);
+  --accent: var(--mint);
+  --accent-foreground: var(--teal);
+  --destructive: var(--salmon-700);
   --border: var(--line);
-  --input: oklch(0.86 0.05 238 / 0.3);
-  --ring: var(--cyan);
-  --chart-1: var(--cyan);
+  --input: rgb(15 73 83 / 0.15);
+  --ring: var(--teal);
+  --chart-1: var(--teal);
   --chart-2: var(--online);
-  --chart-3: var(--warn);
-  --chart-4: var(--danger);
-  --chart-5: var(--ink-soft);
+  --chart-3: var(--kuning);
+  --chart-4: var(--salmon);
+  --chart-5: var(--idle);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -61,8 +71,21 @@
 }
 
 @theme inline {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-teal: var(--teal);
+  --color-teal-700: var(--teal-700);
+  --color-teal-50: var(--teal-50);
+  --color-salmon: var(--salmon);
+  --color-salmon-600: var(--salmon-600);
+  --color-salmon-700: var(--salmon-700);
+  --color-mint: var(--mint);
+  --color-mint-50: var(--mint-50);
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-kuning: var(--kuning);
+  --color-kuning-50: var(--kuning-50);
 
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
@@ -114,74 +137,53 @@
   * {
     @apply border-border outline-ring/50;
   }
+  p, dd, li {
+    text-wrap: pretty;
+  }
   html {
-    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
-    scrollbar-color: var(--line-strong) transparent;
+    overscroll-behavior-y: none;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-stretch: 92%;
-    font-feature-settings: "tnum" 0;
-    /* drafting grid: 8px minor, 40px major, fixed to the sheet */
-    background-image:
-      linear-gradient(var(--grid-major) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-      linear-gradient(var(--grid-minor) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
-    background-attachment: fixed;
     min-height: 100dvh;
+    caret-color: var(--salmon-600);
+    accent-color: var(--teal);
   }
   ::selection {
-    background: oklch(0.84 0.115 212 / 0.35);
-    color: var(--ink);
+    background: var(--mint);
+    color: var(--teal-700);
   }
-  input,
-  textarea {
-    caret-color: var(--cyan);
+  :where(a, button, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+    outline: 2px solid var(--salmon-600);
+    outline-offset: 3px;
   }
-  :focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 2px;
-  }
-  a {
-    text-underline-offset: 3px;
-  }
-  .tnum {
-    font-variant-numeric: tabular-nums;
-  }
+  .tnum,
   .num {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
   }
 }
 
-/* Corner registration ticks drawn on a panel, like a sheet border on a drawing. */
+/* kept as a hook: panels no longer draw corner marks */
 @utility ticks {
   position: relative;
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    pointer-events: none;
-    border-color: var(--line-strong);
-  }
-  &::before {
-    top: -1px;
-    left: -1px;
-    border-top: 1px solid;
-    border-left: 1px solid;
-  }
-  &::after {
-    bottom: -1px;
-    right: -1px;
-    border-bottom: 1px solid;
-    border-right: 1px solid;
-  }
+}
+
+@utility card {
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 0 rgb(15 73 83 / 0.06), 0 8px 24px -12px rgb(15 73 83 / 0.25);
+}
+
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Diagonal hatch, the blueprint way to fill an area without a solid block. */
@@ -193,26 +195,51 @@
   );
 }
 
-/* Drafting skeleton: a dashed outline being "plotted" plus a soft sweep. */
+/* Skeleton: soft teal blocks that arrive out of focus and breathe. */
 @utility draft {
-  position: relative;
-  overflow: hidden;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-  background: oklch(0.86 0.05 238 / 0.04);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      oklch(0.84 0.115 212 / 0.12) 50%,
-      transparent 100%
-    );
-    transform: translateX(-100%);
-    animation: plot 1.6s var(--ease-out-expo) infinite;
+  border-radius: 1rem;
+  background: var(--teal-50);
+  animation: dissolve-in 320ms 120ms var(--ease-out-expo) backwards, breathe 1.8s 440ms ease-in-out infinite;
+}
+
+@keyframes dissolve-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
   }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Mobile tab bar: icon-only tabs, the active one opens into a pill with its label. */
+.tab-pill {
+  transition: background-color 360ms var(--ease-out-expo), color 240ms ease;
+}
+.tab-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  filter: blur(4px);
+  transition: grid-template-columns 420ms var(--ease-out-expo), opacity 220ms ease, filter 300ms ease;
+}
+.tab-label[data-open] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  filter: blur(0);
+  transition: grid-template-columns 420ms var(--ease-out-expo), opacity 320ms 80ms ease, filter 360ms 60ms var(--ease-out-expo);
+}
+
+/* Mobile page top: mint-to-blush wash with a coral glow, fading into cream. */
+.atas-warna {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--salmon) 45%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 0% 10%, var(--mint), transparent 70%),
+    linear-gradient(90deg, var(--mint), var(--blush));
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
 }
 
 @keyframes plot {
@@ -233,10 +260,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .draft::after {
+  .draft {
     animation: none;
-    opacity: 0.6;
-    transform: none;
+  }
+  .tab-label,
+  .tab-label[data-open] {
+    transition: opacity 160ms ease;
+    filter: none;
   }
   .pulse-ring {
     animation: none !important;

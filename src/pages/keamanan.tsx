@@ -44,7 +44,7 @@ function Content() {
     <Stagger className="grid gap-4 xl:grid-cols-3">
       <Item className="xl:col-span-2">
         <Panel title="Kepatuhan" meta={`${list.length} PC`} bodyClassName="p-1">
-          <div className="divide-y divide-dashed divide-line">
+          <div className="divide-y divide-line">
             {CHECKS.map((c) => {
               const bad = list.filter((p) => !c.ok(p))
               const pct = ((list.length - bad.length) / list.length) * 100
@@ -54,7 +54,7 @@ function Content() {
                   summary={
                     <span className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,15rem)_1fr_4.5rem]">
                       <span className="text-sm font-medium">{c.label}</span>
-                      <span className="col-span-2 row-start-2 h-2 overflow-hidden rounded-[1px] bg-ink/10 sm:col-span-1 sm:row-start-auto">
+                      <span className="col-span-2 row-start-2 h-2 overflow-hidden rounded-full bg-teal-50 sm:col-span-1 sm:row-start-auto">
                         <span
                           className={cn("block h-full w-full origin-left transition-transform duration-1000 ease-[var(--ease-out-expo)]", pct >= 95 ? "bg-online" : pct >= 85 ? "bg-warn" : "bg-danger")}
                           style={{ transform: `scaleX(${pct / 100})` }}
@@ -72,7 +72,7 @@ function Content() {
                     <ul className="mb-2 ml-4 grid gap-px sm:ml-10 md:grid-cols-2">
                       {bad.map((p) => (
                         <li key={p.mac}>
-                          <button type="button" onClick={() => open(p.mac)} className="flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-1.5 text-left hover:bg-ink/5">
+                          <button type="button" onClick={() => open(p.mac)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left hover:bg-teal-50">
                             <StatusDot online={p.online} />
                             <span className="text-sm font-medium">{p.hostname}</span>
                             <span className="truncate text-xs text-ink-soft">{c.why(p)}</span>

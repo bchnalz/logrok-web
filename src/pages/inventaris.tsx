@@ -65,15 +65,12 @@ function Content() {
           <ChartContainer config={ageConfig} className="aspect-auto h-44 w-full">
             <BarChart data={years} margin={{ left: 0, right: 8, top: 16, bottom: 0 }}>
               <defs>
-                <pattern id="hatch-age" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <rect width="6" height="6" fill="var(--warn)" fillOpacity=".15" />
-                  <line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn)" strokeWidth="1.4" />
-                </pattern>
+                <linearGradient id="g-age" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--salmon)" /><stop offset="1" stopColor="var(--salmon)" stopOpacity=".55" /></linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="2 4" />
               <XAxis dataKey="y" tickLine={false} axisLine={{ stroke: "var(--line-strong)" }} />
               <YAxis width={28} tickLine={false} axisLine={false} allowDecimals={false} />
-              <ChartTooltip cursor={{ fill: "oklch(0.96 0.01 240 / 0.04)" }} content={<ChartTooltipContent hideIndicator />} />
+              <ChartTooltip cursor={{ fill: "var(--mint-50)" }} content={<ChartTooltipContent hideIndicator />} />
               <Bar
                 dataKey="n"
                 animationDuration={800}
@@ -81,9 +78,9 @@ function Content() {
                 shape={(props: unknown) => {
                   const { x, y, width, height, payload } = props as { x: number; y: number; width: number; height: number; payload: { old: boolean } }
                   return payload.old ? (
-                    <rect x={x} y={y} width={width} height={height} fill="url(#hatch-age)" stroke="var(--warn)" rx={1} />
+                    <rect x={x} y={y} width={width} height={height} fill="url(#g-age)" rx={8} />
                   ) : (
-                    <rect x={x} y={y} width={width} height={height} fill="var(--cyan)" fillOpacity={0.8} rx={1} />
+                    <rect x={x} y={y} width={width} height={height} fill="var(--teal)" rx={8} />
                   )
                 }}
               />

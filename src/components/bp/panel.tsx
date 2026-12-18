@@ -11,24 +11,22 @@ interface PanelProps {
   id?: string
 }
 
-/** A drawing sheet: thin outline, registration ticks on two corners, title strip on top. */
+/** White rounded card with a teal title, the base surface of every section. */
 export function Panel({ title, meta, action, children, className, bodyClassName, id }: PanelProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={id && title ? `${id}-t` : undefined}
-      className={cn("ticks rounded-sm border bg-paper-raised/70 backdrop-blur-[1px]", className)}
-    >
+    <section id={id} aria-labelledby={id && title ? `${id}-t` : undefined} className={cn("card", className)}>
       {(title || action) && (
-        <header className="flex min-h-11 items-center gap-3 border-b border-dashed px-4 py-2">
-          <h2 id={id ? `${id}-t` : undefined} className="text-[0.9375rem] font-semibold tracking-[-0.005em] text-ink">
-            {title}
-          </h2>
-          {meta && <span className="hidden truncate text-xs text-ink-faint sm:inline">{meta}</span>}
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-5 lg:px-6">
+          <div className="min-w-0">
+            <h2 id={id ? `${id}-t` : undefined} className="text-base font-bold text-teal">
+              {title}
+            </h2>
+            {meta && <p className="mt-0.5 text-xs text-ink-faint">{meta}</p>}
+          </div>
           {action && <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>}
         </header>
       )}
-      <div className={cn("p-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-5 lg:px-6", title && "pt-4", bodyClassName)}>{children}</div>
     </section>
   )
 }

@@ -44,20 +44,20 @@ export function Seg<T extends string>({
               aria-selected={on}
               onClick={() => onChange(it.value)}
               className={cn(
-                "relative flex h-10 shrink-0 snap-start items-center gap-2 rounded-sm px-3 text-sm whitespace-nowrap transition-colors",
-                on ? "text-ink" : "text-ink-soft hover:bg-ink/5 hover:text-ink",
+                "relative flex h-10 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors",
+                on ? "text-teal" : "text-ink-faint hover:bg-teal-50 hover:text-teal",
               )}
             >
               {on && (
                 <motion.span
                   layoutId="seg"
-                  className="absolute inset-0 rounded-sm border border-cyan/60 bg-cyan/10"
+                  className="absolute inset-0 rounded-full bg-mint"
                   transition={{ duration: reduce ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
                 />
               )}
               <span className="relative">{it.label}</span>
               {it.count !== undefined && (
-                <span className={cn("num relative text-xs", on ? "text-cyan" : "text-ink-faint")}>{it.count}</span>
+                <span className={cn("tnum relative rounded-full px-1.5 text-xs", on ? "bg-white/70 text-teal" : "bg-teal-50 text-ink-soft")}>{it.count}</span>
               )}
             </button>
           )

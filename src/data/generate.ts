@@ -18,7 +18,7 @@ export function rng(seed: number) {
   }
 }
 
-export const UNITS = ["LOKET", "ADM", "KEU", "IGD", "RM", "FARMASI", "POLI", "GUDANG", "HRD", "IT"] as const
+export const UNITS = ["LOKET", "ADM", "KEU", "IGD", "RM", "FARMASI", "POLI", "GUDANG", "HRD", "IT", "LAB", "RAD", "ICU", "RANAP"] as const
 export const UNIT_NAME: Record<string, string> = {
   LOKET: "Loket Pendaftaran",
   ADM: "Administrasi",
@@ -30,7 +30,20 @@ export const UNIT_NAME: Record<string, string> = {
   GUDANG: "Gudang",
   HRD: "Kepegawaian",
   IT: "Instalasi IT",
+  LAB: "Laboratorium",
+  RAD: "Radiologi",
+  ICU: "ICU",
+  RANAP: "Rawat Inap",
 }
+/** where each unit sits: building and floor */
+export const UNIT_PLACE: Record<string, [string, number]> = {
+  LOKET: ["Gedung A", 1], IGD: ["Gedung A", 1], RM: ["Gedung A", 2], FARMASI: ["Gedung A", 1], POLI: ["Gedung B", 1],
+  ADM: ["Gedung C", 2], KEU: ["Gedung C", 2], HRD: ["Gedung C", 3], IT: ["Gedung C", 3], GUDANG: ["Gedung C", 1],
+  LAB: ["Gedung B", 2], RAD: ["Gedung B", 1], ICU: ["Gedung A", 3], RANAP: ["Gedung B", 3],
+}
+const UNIT_WEIGHT: [string, number][] = [["LOKET", 16], ["POLI", 18], ["RANAP", 14], ["ADM", 12], ["KEU", 10], ["FARMASI", 10], ["RM", 9], ["IGD", 10], ["LAB", 9], ["RAD", 7], ["ICU", 7], ["HRD", 8], ["IT", 12], ["GUDANG", 8]]
+const FIRST = ["Andi", "Budi", "Citra", "Dewi", "Eka", "Fajar", "Gita", "Hadi", "Indah", "Joko", "Kartika", "Lukman", "Maya", "Nanda", "Oki", "Putri", "Rudi", "Sinta", "Tono", "Wulan", "Yusuf", "Zahra"]
+const LAST = ["Pratama", "Santoso", "Wijaya", "Lestari", "Saputra", "Hidayat", "Kusuma", "Rahman", "Nugroho", "Permata"]
 
 const MODELS = [
   ["Dell", "OptiPlex 3080"],
@@ -46,7 +59,6 @@ const CPUS = [
   "AMD Ryzen 5 5600G",
   "Intel Pentium G4560 @ 3.50GHz",
 ]
-const USERS = ["andi", "budi", "citra", "dewi", "eka", "fajar", "gita", "hadi", "indah", "joko", "kartika", "lukman"]
 export const OFFICERS = ["Rizky", "Nadia", "Bayu", "Sari"]
 
 type Kind = "pelayanan" | "lupa" | "nyala-terus" | "kantor"
@@ -62,20 +74,33 @@ function weekday(ts: number) {
   return d >= 1 && d <= 5
 }
 
-const TICKET_TEXT = [
-  "Printer tidak mau mencetak, kertas macet terus",
-  "Komputer lambat sekali sejak pagi",
-  "Tidak bisa login SIMRS, muncul error koneksi",
-  "Monitor berkedip dan kadang mati sendiri",
-  "Minta dipasangkan aplikasi BPJS terbaru",
-  "Internet putus-putus di ruangan",
-  "Keyboard beberapa tombol tidak berfungsi",
-  "Muncul layar biru waktu buka Excel",
-  "Scanner tidak terdeteksi",
-  "Mouse tidak bergerak, sudah ganti port",
-  "Minta reset password email kantor",
-  "Suara speaker tidak keluar",
+const TICKET_TEXT: [string, string][] = [
+  ["Printer", "Printer tidak mau mencetak, kertas macet terus"],
+  ["Kinerja", "Komputer lambat sekali sejak pagi"],
+  ["Aplikasi", "Tidak bisa login SIMRS, muncul error koneksi"],
+  ["Perangkat keras", "Monitor berkedip dan kadang mati sendiri"],
+  ["Aplikasi", "Minta dipasangkan aplikasi BPJS terbaru"],
+  ["Jaringan", "Internet putus-putus di ruangan"],
+  ["Perangkat keras", "Keyboard beberapa tombol tidak berfungsi"],
+  ["Kinerja", "Muncul layar biru waktu buka Excel"],
+  ["Perangkat keras", "Scanner tidak terdeteksi"],
+  ["Perangkat keras", "Mouse tidak bergerak, sudah ganti port"],
+  ["Akun", "Minta reset password email kantor"],
+  ["Perangkat keras", "Suara speaker tidak keluar"],
+  ["Printer", "Hasil cetak bergaris dan pudar"],
+  ["Aplikasi", "Aplikasi antrean tertutup sendiri"],
+  ["Jaringan", "Tidak bisa buka folder bersama di server"],
+  ["Akun", "Akun Windows terkunci setelah salah password"],
+  ["Kinerja", "Disk C penuh, tidak bisa simpan file"],
+  ["Aplikasi", "PACS radiologi lambat saat buka gambar"],
 ]
+
+function weightedUnit(r: ReturnType<typeof rng>) {
+  const total = UNIT_WEIGHT.reduce((s, [, w]) => s + w, 0)
+  let x = r.next() * total
+  for (const [u, w] of UNIT_WEIGHT) if ((x -= w) < 0) return u as (typeof UNITS)[number]
+  return "IT"
+}
 
 export interface Dataset {
   now: number
@@ -85,18 +110,21 @@ export interface Dataset {
   fleet: FleetPoint[]
 }
 
-export function generate(count = 128, seed = 7): Dataset {
+export function generate(count = 150, seed = 11): Dataset {
   const r = rng(seed)
   const now = Math.floor(Date.now() / 60_000) * 60_000
   const startHour = Math.floor(now / HOUR) * HOUR - 167 * HOUR
   const pcs: Pc[] = []
 
   for (let i = 1; i <= count; i++) {
-    const unit = r.pick(UNITS)
+    const unit = weightedUnit(r)
+    const [building, floor] = UNIT_PLACE[unit]
+    const first = r.pick(FIRST)
+    const last = r.pick(LAST)
     const vlan = UNITS.indexOf(unit) + 10
     const roll = r.next()
     const kind: Kind =
-      (unit === "LOKET" || unit === "IGD") && roll < 0.6
+(unit === "LOKET" || unit === "IGD" || unit === "ICU" || unit === "RANAP") && roll < 0.6
         ? "pelayanan"
         : roll < 0.16
           ? "lupa"
@@ -154,14 +182,19 @@ export function generate(count = 128, seed = 7): Dataset {
     const expectedIp = r.chance(0.3) ? (r.chance(0.12) ? `10.10.${vlan}.${120 + (i % 100)}` : ip) : ""
     const avName = r.pick(["Windows Defender", "ESET Endpoint Security"])
     const baseCpu = r.int(4, 40)
+    const bought = r.int(2015, 2025)
 
     pcs.push({
       mac: `00-1A-2B-00-${(i >> 8).toString(16).padStart(2, "0").toUpperCase()}-${(i & 255).toString(16).padStart(2, "0").toUpperCase()}`,
       hostname: `${unit}-${String(i).padStart(3, "0")}`,
       unit,
+      building,
+      floor,
+      room: `${building}, Lt ${floor}, ${UNIT_NAME[unit]}${r.chance(0.5) ? ` ${r.int(1, 6)}` : ""}`,
+      userName: `${first} ${last}`,
       ip,
       expectedIp,
-      user: `RSUD\\${r.pick(USERS)}`,
+      user: `RSUD\\${first.toLowerCase()}.${last[0].toLowerCase()}`,
       role,
       note: role === "pelayanan" ? `Pelayanan ${UNIT_NAME[unit]}` : "",
       agentVersion: r.pick(["2.1", "2.1", "2.1", "2.0", "1.9"]),
@@ -187,7 +220,7 @@ export function generate(count = 128, seed = 7): Dataset {
         diskType: hdd ? "HDD" : "SSD",
         diskGb,
         diskHealth: r.chance(0.03) ? "Warning" : "Healthy",
-        osName: r.pick(["Windows 10 Pro", "Windows 10 Pro", "Windows 11 Pro"]),
+        osName: r.chance(0.04) ? "Windows 7 Pro" : r.pick(["Windows 10 Pro", "Windows 10 Pro", "Windows 11 Pro"]),
         osVersion: r.pick(["22H2", "23H2", "24H2"]),
         winActivated: r.chance(0.95),
         office: {
@@ -201,7 +234,11 @@ export function generate(count = 128, seed = 7): Dataset {
         unexpectedShutdown7d: r.pick([0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5]),
         printer: r.pick(["EPSON L3210", "HP LaserJet M211", "Canon G2010", "—"]),
         monitor: r.pick(["Dell E2016H", "AOC 22B1HS", "Samsung S22R350", "Lenovo LS19"]),
-        purchaseYear: r.int(2016, 2024),
+        monitors: r.chance(0.18) ? 2 : 1,
+        purchaseYear: bought,
+        warrantyYear: bought + r.pick([1, 3, 3, 5]),
+        cpuTempC: r.int(38, r.chance(0.06) ? 92 : 72),
+        ramSlots: r.pick(["1 dari 2 slot", "2 dari 2 slot", "2 dari 4 slot"]),
       },
       net: {
         type: r.chance(0.9) ? "LAN" : "Wi-Fi",
@@ -227,12 +264,12 @@ export function generate(count = 128, seed = 7): Dataset {
 
   const events: LogEvent[] = []
   let id = 1
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 120; k++) {
     const p = r.pick(pcs)
-    const type = r.pick(["nyala", "nyala", "mati", "mati", "ip", "masalah", "flashdisk"] as const)
+    const type = r.pick(["nyala", "nyala", "mati", "mati", "ip", "masalah", "flashdisk", "login", "login", "update", "perintah"] as const)
     events.push({
       id: id++,
-      ts: now - r.int(1, 600) * 60_000,
+      ts: now - r.int(1, 1400) * 60_000,
       mac: p.mac,
       type,
       detail:
@@ -243,22 +280,31 @@ export function generate(count = 128, seed = 7): Dataset {
             : type === "ip"
               ? `IP berubah ke ${p.ip}`
               : type === "masalah"
-                ? r.pick(["Disk C: hampir penuh", "Antivirus belum update", "CPU tinggi terus"])
-                : r.pick(["SanDisk Cruze 32 GB dicolok", "Kingston DT 16 GB dicolok"]),
+                ? r.pick(["Disk C: hampir penuh", "Antivirus belum update", "CPU tinggi terus", "Suhu CPU tinggi", "Blue screen"])
+                : type === "login"
+                  ? `${p.user} masuk`
+                  : type === "update"
+                    ? r.pick(["Windows Update KB5048652 terpasang", "Definisi antivirus diperbarui", "Agent diperbarui ke v2.1"])
+                    : type === "perintah"
+                      ? r.pick(["Restart dari dashboard selesai", "Pesan ditampilkan ke pengguna", "Jadwal mati malam dijalankan"])
+                      : r.pick(["SanDisk Cruze 32 GB dicolok", "Kingston DT 16 GB dicolok", "Toshiba 64 GB dicolok"]),
     })
   }
   events.sort((a, b) => b.ts - a.ts)
 
-  const tickets: Ticket[] = Array.from({ length: 22 }, (_, k) => {
+  const tickets: Ticket[] = Array.from({ length: 46 }, (_, k) => {
     const p = r.pick(pcs)
-    const status = k < 5 ? "baru" : k < 10 ? "proses" : "selesai"
+    const status = k < 7 ? "baru" : k < 15 ? "proses" : "selesai"
+    const [category, text] = r.pick(TICKET_TEXT)
     return {
       id: 1040 + k,
       mac: p.mac,
-      ts: now - (k * 3 + r.int(0, 5)) * HOUR - r.int(0, 59) * 60_000,
+      ts: now - (k * 2 + r.int(0, 3)) * HOUR - r.int(0, 59) * 60_000,
       user: p.user.replace("RSUD\\", ""),
       contact: `ext. ${r.int(100, 480)}`,
-      text: r.pick(TICKET_TEXT),
+      text,
+      category,
+      priority: r.pick(["tinggi", "sedang", "sedang", "rendah"] as const),
       status,
       officer: status === "baru" ? "" : r.pick(OFFICERS),
       note: status === "selesai" ? r.pick(["Sudah dibersihkan", "Driver dipasang ulang", "Kabel LAN diganti", "Restart spooler"]) : "",

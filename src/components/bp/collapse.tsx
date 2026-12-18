@@ -24,12 +24,12 @@ export function Collapse({ summary, children, defaultOpen = false, className, su
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "group flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-2 text-left transition-colors hover:bg-ink/5",
+          "group flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-teal-50",
           summaryClassName,
         )}
       >
         <ChevronDown
-          className={cn("size-4 shrink-0 text-ink-faint transition-transform duration-300 ease-[var(--ease-out-expo)]", open ? "rotate-0" : "-rotate-90")}
+          className={cn("size-4 shrink-0 text-teal transition-transform duration-300 ease-[var(--ease-out-expo)]", open ? "rotate-0" : "-rotate-90")}
           aria-hidden
         />
         {summary}

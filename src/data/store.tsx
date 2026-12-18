@@ -109,6 +109,8 @@ function tick(d: Dataset, r: ReturnType<typeof rng>): Dataset {
       status: "baru",
       officer: "",
       note: "",
+      priority: r.pick(["tinggi", "sedang", "rendah"] as const),
+      category: "Aplikasi",
     }
     tickets = [t, ...d.tickets]
     events.push({ id: nextId++, ts: now, mac: p.mac, type: "tiket", detail: `Tiket #${t.id}: ${t.text}` })
