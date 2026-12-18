@@ -48,7 +48,7 @@ function Content() {
   }, [list])
 
   const columns: Column<PcView>[] = [
-    { key: "nama", head: "PC", sort: (p) => p.hostname, cell: (p) => <span className="flex items-center gap-2.5"><StatusDot online={p.online} /><span className="font-medium">{p.hostname}</span></span> },
+    { key: "nama", head: "PC", sort: (p) => p.hostname, cell: (p) => <span className="flex items-center gap-2.5"><StatusDot online={p.online} /><span className="font-semibold whitespace-nowrap">{p.hostname}</span></span> },
     { key: "perangkat", head: "Perangkat", sort: (p) => p.inv.manufacturer + p.inv.model, cell: (p) => <span className="text-ink-soft">{p.inv.manufacturer} {p.inv.model}</span> },
     { key: "cpu", head: "Prosesor", sort: (p) => p.inv.cpu, cell: (p) => <span className="text-ink-soft">{p.inv.cpu.replace(/ @.*/, "")}</span>, hideBelow: "xl" },
     { key: "ram", head: "RAM", sort: (p) => p.inv.ramGb, cell: (p) => <span className={p.inv.ramGb <= 4 ? "tnum text-warn" : "tnum"}>{p.inv.ramGb} GB</span>, align: "right" },
@@ -116,9 +116,9 @@ function Content() {
           empty={q ? <>Tidak ada PC yang cocok dengan “{q}”.</> : "Tidak ada PC di kelompok ini."}
           card={(p) => (
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <StatusDot online={p.online} />
-                <span className="font-medium">{p.hostname}</span>
+                <span className="font-semibold whitespace-nowrap">{p.hostname}</span>
                 <span className="num ml-auto text-xs text-ink-faint">{p.inv.serial}</span>
               </div>
               <div className="mt-1.5 pl-5 text-xs text-ink-soft">

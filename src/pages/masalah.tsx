@@ -86,12 +86,12 @@ function Content() {
                 <Collapse
                   defaultOpen={gi === 0}
                   summary={
-                    <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="grid flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5">
                       <Tag tone={SEV_TONE[g.sev]} className="w-16 justify-center">
                         {SEV_TEXT[g.sev]}
                       </Tag>
-                      <span className="font-medium">{g.kind}</span>
-                      <span className="num ml-auto text-sm text-ink-soft">{g.items.length} PC</span>
+                      <span className="font-semibold leading-snug">{g.kind}</span>
+                      <span className="num text-sm whitespace-nowrap text-ink-soft">{g.items.length} PC</span>
                     </span>
                   }
                 >
@@ -102,7 +102,7 @@ function Content() {
                           <StatusDot online={pc.online} className="mt-1.5" />
                           <span className="min-w-0">
                             <span className="block text-sm font-medium">
-                              {pc.hostname} <span className="font-normal text-ink-faint">· {UNIT_NAME[pc.unit]}</span>
+                              <span className="whitespace-nowrap">{pc.hostname}</span> <span className="font-normal text-ink-faint">· {UNIT_NAME[pc.unit]}</span>
                             </span>
                             <span className="block truncate text-xs text-ink-soft">{p.text}</span>
                           </span>

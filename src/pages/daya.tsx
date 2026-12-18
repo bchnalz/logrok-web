@@ -57,7 +57,7 @@ function Content() {
       cell: (p) => (
         <span className="flex items-center gap-2.5">
           <StatusDot online={p.online} />
-          <span className="font-medium">{p.hostname}</span>
+          <span className="font-semibold whitespace-nowrap">{p.hostname}</span>
         </span>
       ),
     },
@@ -136,9 +136,9 @@ function Content() {
           empty={q ? <>Tidak ada PC yang cocok dengan “{q}”.</> : "Tidak ada PC di kelompok ini."}
           card={(p) => (
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <StatusDot online={p.online} />
-                <span className="font-medium">{p.hostname}</span>
+                <span className="font-semibold whitespace-nowrap">{p.hostname}</span>
                 {p.flag && <Tag tone={FLAG_TEXT[p.flag].tone} className="ml-auto">{FLAG_TEXT[p.flag].label}</Tag>}
               </div>
               <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 pl-5 text-xs text-ink-soft">
