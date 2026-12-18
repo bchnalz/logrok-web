@@ -89,7 +89,7 @@ function Body({ pc, sheet }: { pc: PcView; sheet?: boolean }) {
           <Gauge label="CPU" value={pc.online ? pc.cpu : 0} suffix="%" off={!pc.online} />
           <Gauge label="RAM" value={pc.online ? pc.ram : 0} suffix="%" off={!pc.online} />
           <Gauge
-            label="Disk C: terpakai"
+            label="Disk C:"
             value={100 - (pc.diskFreeGb / pc.inv.diskGb) * 100}
             suffix="%"
             warn={80}
@@ -231,10 +231,11 @@ function Kondisi({ pc, onRole }: { pc: PcView; onRole: (r: Role) => void }) {
         <p className="mb-3 text-xs text-ink-soft">PC pelayanan boleh menyala terus. PC biasa yang menyala 24 jam atau lebih ditandai untuk dimatikan.</p>
         <Seg<Role>
           label="Peran PC"
+          fill
           value={pc.role}
           onChange={onRole}
           items={[
-            { value: "belum", label: "Belum ditentukan" },
+            { value: "belum", label: "Belum diatur" },
             { value: "pelayanan", label: "Pelayanan" },
             { value: "biasa", label: "PC biasa" },
           ]}

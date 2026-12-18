@@ -78,7 +78,7 @@ export default function App() {
               <PcDetailHost />
             </Suspense>
           </HashRouter>
-          <Toaster position={desktop ? "bottom-right" : "top-center"} />
+          <Toaster position={desktop ? "bottom-right" : "top-center"} mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)", left: 16, right: 16 }} />
         </TooltipProvider>
       </DataProvider>
     </MotionConfig>
