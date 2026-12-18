@@ -11,7 +11,6 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { FLAG_TEXT, onHours, ROLE_TEXT, SEV_TONE } from "@/data/derive"
-import { UNIT_NAME } from "@/data/generate"
 import { useData, type PcView } from "@/data/store"
 import type { Role } from "@/data/types"
 import { fmtAgo, fmtDuration } from "@/lib/format"
@@ -41,7 +40,7 @@ export function PcDetailHost() {
     <Sheet open={open} onOpenChange={(v) => !v && close()}>
       <SheetContent side="bottom" className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-md border-line-strong p-0 pb-[var(--safe-bottom)]">
         <div className="sticky top-0 z-10 flex justify-center bg-popover pt-2 pb-1" aria-hidden>
-          <span className="h-1 w-10 rounded-full bg-ink/25" />
+          <span className="h-1 w-10 rounded-full bg-teal-50" />
         </div>
         {shown && <Body pc={shown} sheet />}
       </SheetContent>
@@ -65,7 +64,7 @@ function Body({ pc, sheet }: { pc: PcView; sheet?: boolean }) {
 
   return (
     <div>
-      <div className="border-b border-dashed px-5 pt-4 pb-4 sm:px-6 sm:pt-6">
+      <div className="bg-linear-to-br from-mint-50 to-white px-5 pt-4 pb-4 sm:px-6 sm:pt-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pr-8">
           <StatusDot online={pc.online} />
           <Title className="text-xl font-semibold tracking-[-0.01em]">{pc.hostname}</Title>
@@ -76,13 +75,14 @@ function Body({ pc, sheet }: { pc: PcView; sheet?: boolean }) {
           )}
         </div>
         <Desc className="mt-1.5 text-sm text-ink-soft">
-          {UNIT_NAME[pc.unit]} · {pc.user} ·{" "}
+          {pc.room} · {pc.userName} ·{" "}
           {pc.online ? `menyala ${fmtDuration(hrs)}` : `terakhir terlihat ${fmtAgo(pc.lastSeen, now)}`}
         </Desc>
         <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
           <KV k="IP" v={pc.ip} mono />
           <KV k="MAC" v={pc.mac} mono />
           <KV k="Agent" v={`v${pc.agentVersion}`} mono />
+          {pc.online && <KV k="Suhu CPU" v={`${pc.inv.cpuTempC}°C`} mono />}
         </dl>
 
         <div className="mt-4 grid grid-cols-3 gap-3">
@@ -131,7 +131,7 @@ function Body({ pc, sheet }: { pc: PcView; sheet?: boolean }) {
         </AnimatePresence>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-dashed px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap gap-2 border-t px-5 py-4 sm:px-6">
         <Button variant="outline" disabled={!pc.online} onClick={() => toast("Pesan siap dikirim", { description: `Jendela pesan akan muncul di layar ${pc.hostname}.` })}>
           <MessageSquareText /> Kirim pesan
         </Button>
@@ -179,7 +179,7 @@ function KV({ k, v, mono }: { k: string; v: ReactNode; mono?: boolean }) {
 
 function Gauge({ label, value, suffix, off, warn = 75, bad = 90, hint }: { label: string; value: number; suffix: string; off?: boolean; warn?: number; bad?: number; hint?: string }) {
   return (
-    <div className="ticks rounded-sm border p-3">
+    <div className="ticks rounded-xl border p-3">
       <div className="truncate text-xs text-ink-faint">{label}</div>
       <div className="mt-1 flex items-baseline gap-0.5">
         {off ? (
@@ -201,11 +201,11 @@ function Kondisi({ pc, onRole }: { pc: PcView; onRole: (r: Role) => void }) {
   return (
     <div className="space-y-5">
       {pc.problems.length === 0 ? (
-        <p className="rounded-sm border border-dashed border-online/40 px-4 py-5 text-sm text-ink-soft">
+        <p className="rounded-xl border border-online/40 px-4 py-5 text-sm text-ink-soft">
           Tidak ada masalah yang terdeteksi. Antivirus, update, disk, dan jaringan dalam batas normal.
         </p>
       ) : (
-        <ul className="divide-y divide-dashed divide-line rounded-sm border">
+        <ul className="divide-y divide-line rounded-xl border">
           {pc.problems.map((p, i) => (
             <motion.li
               key={p.kind + p.text}
@@ -250,20 +250,23 @@ function Spek({ pc }: { pc: PcView }) {
     ["Perangkat", `${i.manufacturer} ${i.model}`],
     ["Serial", <span className="num">{i.serial}</span>],
     ["Prosesor", i.cpu],
-    ["RAM", <span className="num">{i.ramGb} GB</span>],
+    ["RAM", <span className="num">{i.ramGb} GB · {i.ramSlots} terisi</span>],
     ["Disk", `${i.diskModel} (${i.diskType}, ${i.diskGb} GB)`],
     ["Sistem operasi", `${i.osName} ${i.osVersion}${i.winActivated ? "" : " · belum aktif"}`],
     ["Office", `${i.office.name}${i.office.activated ? "" : " · belum aktif"}`],
     ["Antivirus", `${i.antivirus.name} · ${i.antivirus.enabled ? (i.antivirus.uptodate ? "aktif, terbaru" : "aktif, belum update") : "mati"}`],
     ["Windows Update", `${i.lastUpdateDays} hari lalu${i.rebootPending ? " · perlu restart" : ""}`],
     ["Printer", i.printer],
-    ["Monitor", i.monitor],
+    ["Monitor", `${i.monitor}${i.monitors > 1 ? ` · ${i.monitors} layar` : ""}`],
     ["Tahun pembelian", <span className="num">{i.purchaseYear}</span>],
+    ["Garansi", <span className="num">{i.warrantyYear >= new Date().getFullYear() ? `sampai ${i.warrantyYear}` : `habis ${i.warrantyYear}`}</span>],
+    ["Lokasi", pc.room],
+    ["Pengguna", pc.userName],
   ]
   return (
     <dl className="grid gap-x-6 sm:grid-cols-2">
       {rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-4 border-b border-dashed py-2 text-sm sm:block">
+        <div key={k} className="flex justify-between gap-4 border-b py-2 text-sm sm:block">
           <dt className="text-xs text-ink-faint">{k}</dt>
           <dd className="text-right text-ink sm:mt-0.5 sm:text-left">{v}</dd>
         </div>
@@ -306,7 +309,7 @@ function Riwayat({ pc }: { pc: PcView }) {
             ))}
             <span />
             {Array.from({ length: 24 }, (_, h) => (
-              <span key={h} className="num pt-1 text-center text-[0.625rem] text-ink-faint">
+              <span key={h} className="num pt-1 text-center text-[0.6875rem] text-ink-faint">
                 {h % 6 === 0 ? String(h).padStart(2, "0") : ""}
               </span>
             ))}
@@ -323,19 +326,17 @@ function Riwayat({ pc }: { pc: PcView }) {
           <ChartContainer config={cpuConfig} className="aspect-auto h-40 w-full">
             <AreaChart data={data} margin={{ left: 0, right: 4, top: 6, bottom: 0 }}>
               <defs>
-                <pattern id="hatch-cpu" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="6" stroke="var(--cyan)" strokeOpacity=".45" strokeWidth="1.2" />
-                </pattern>
+                <linearGradient id="g-cpu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--mint)" stopOpacity=".95" /><stop offset="1" stopColor="var(--mint)" stopOpacity=".15" /></linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="2 4" />
               <XAxis dataKey="t" tickLine={false} axisLine={false} tickFormatter={(v) => (v === 0 ? "kini" : `${v}m`)} interval={14} />
               <YAxis domain={[0, 100]} ticks={[0, 50, 100]} width={28} tickLine={false} axisLine={false} />
               <ChartTooltip cursor={{ stroke: "var(--line-strong)" }} content={<ChartTooltipContent hideLabel formatter={(v) => <span className="num">CPU {v as number}%</span>} />} />
-              <Area dataKey="cpu" type="monotone" stroke="var(--cyan)" strokeWidth={1.6} fill="url(#hatch-cpu)" animationDuration={900} animationEasing="ease-out" isAnimationActive />
+              <Area dataKey="cpu" type="monotone" stroke="var(--teal)" strokeWidth={2} fill="url(#g-cpu)" animationDuration={900} animationEasing="ease-out" isAnimationActive />
             </AreaChart>
           </ChartContainer>
         ) : (
-          <p className="rounded-sm border border-dashed px-4 py-5 text-sm text-ink-faint">PC sedang mati. Grafik CPU muncul lagi saat PC menyala.</p>
+          <p className="rounded-xl border px-4 py-5 text-sm text-ink-faint">PC sedang mati. Grafik CPU muncul lagi saat PC menyala.</p>
         )}
       </div>
     </div>
@@ -345,7 +346,7 @@ function Riwayat({ pc }: { pc: PcView }) {
 function Row({ label, row, d }: { label: string; row: (boolean | null)[]; d: number }) {
   return (
     <>
-      <span className="num self-center text-[0.625rem] text-ink-faint">{label}</span>
+      <span className="num self-center text-[0.6875rem] text-ink-faint">{label}</span>
       {row.map((on, h) => (
         <motion.span
           key={h}
@@ -353,7 +354,7 @@ function Row({ label, row, d }: { label: string; row: (boolean | null)[]; d: num
           animate={{ opacity: 1, scaleY: 1 }}
           transition={{ delay: (d * 24 + h) * 0.0025, duration: 0.25 }}
           title={on === null ? "belum ada data" : on ? "menyala" : "mati"}
-          className={cn("h-4 rounded-[1px]", on ? "bg-cyan/80" : on === null ? "bg-transparent" : "border border-line bg-transparent")}
+          className={cn("h-4 rounded-full", on ? "bg-teal" : on === null ? "bg-transparent" : "border border-line bg-transparent")}
         />
       ))}
     </>

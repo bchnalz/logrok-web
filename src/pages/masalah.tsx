@@ -1,11 +1,11 @@
 import { motion } from "motion/react"
 import { useMemo, useState } from "react"
-import { AnimatedNumber } from "@/components/bp/animated-number"
 import { Collapse } from "@/components/bp/collapse"
 import { SearchField } from "@/components/bp/data-list"
 import { PageSkeleton, useSimulatedLoad } from "@/components/bp/loading"
 import { PageHeader } from "@/components/bp/page-header"
 import { Item, Stagger } from "@/components/bp/reveal"
+import { StatCard } from "@/components/bp/stat-card"
 import { Seg } from "@/components/bp/seg"
 import { StatusDot, Tag } from "@/components/bp/tone"
 import { matchPc } from "@/components/search-dialog"
@@ -51,18 +51,9 @@ function Content() {
 
   return (
     <Stagger className="space-y-4">
-      <Item className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border bg-line">
+      <Item className="grid grid-cols-3 gap-3 md:gap-4">
         {([1, 2, 3] as Severity[]).map((s) => (
-          <div key={s} className="bg-paper-raised p-4">
-            <div className="flex items-center gap-2 text-xs text-ink-soft">
-              <span className={`size-1.5 rounded-full ${s === 1 ? "bg-danger" : s === 2 ? "bg-warn" : "bg-idle"}`} />
-              Tingkat {SEV_TEXT[s].toLowerCase()}
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <AnimatedNumber value={count(s)} signal="up-bad" className="text-2xl font-medium" />
-              <span className="text-xs text-ink-faint">PC</span>
-            </div>
-          </div>
+          <StatCard key={s} value={count(s)} unit="PC" label={`Tingkat ${SEV_TEXT[s].toLowerCase()}`} tone={s === 1 ? "salmon" : s === 2 ? "kuning" : undefined} signal="up-bad" />
         ))}
       </Item>
 
@@ -85,11 +76,11 @@ function Content() {
 
       <Item>
         {groups.length === 0 ? (
-          <div className="rounded-sm border border-dashed px-6 py-10 text-center text-sm text-ink-soft">
+          <div className="rounded-xl border px-6 py-10 text-center text-sm text-ink-soft">
             {q ? <>Tidak ada masalah pada PC yang cocok dengan “{q}”.</> : "Tidak ada masalah di tingkat ini. Semua PC sehat."}
           </div>
         ) : (
-          <div className="ticks divide-y divide-dashed divide-line rounded-sm border bg-paper-raised/70 p-1">
+          <div className="ticks divide-y divide-line rounded-xl border bg-white p-1">
             {groups.map((g, gi) => (
               <motion.div key={g.kind} layout="position" transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
                 <Collapse
@@ -107,7 +98,7 @@ function Content() {
                   <ul className="mb-2 ml-4 grid gap-px sm:ml-10 md:grid-cols-2 xl:grid-cols-3">
                     {g.items.map(({ pc, p }) => (
                       <li key={pc.mac}>
-                        <button type="button" onClick={() => open(pc.mac)} className="flex min-h-12 w-full items-start gap-3 rounded-sm px-3 py-2 text-left hover:bg-ink/5">
+                        <button type="button" onClick={() => open(pc.mac)} className="flex min-h-12 w-full items-start gap-3 rounded-xl px-3 py-2 text-left hover:bg-teal-50">
                           <StatusDot online={pc.online} className="mt-1.5" />
                           <span className="min-w-0">
                             <span className="block text-sm font-medium">

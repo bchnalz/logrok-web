@@ -53,7 +53,7 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
   const hide = { lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" }
 
   if (rows.length === 0)
-    return <div className="rounded-sm border border-dashed px-6 py-10 text-center text-sm text-ink-soft">{empty}</div>
+    return <div className="card px-6 py-10 text-center text-sm text-ink-faint">{empty}</div>
 
   return (
     <div>
@@ -72,10 +72,10 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
               <button
                 type="button"
                 onClick={() => onOpen?.(r)}
-                className="ticks flex w-full items-center gap-3 rounded-sm border bg-paper-raised/70 p-3 text-left active:bg-ink/6"
+                className="card flex w-full items-center gap-3 p-4 text-left transition active:scale-[0.99]"
               >
                 <div className="min-w-0 flex-1">{card(r)}</div>
-                {onOpen && <ChevronRight className="size-4 shrink-0 text-ink-faint" aria-hidden />}
+                {onOpen && <ChevronRight className="size-4 shrink-0 text-teal" aria-hidden />}
               </button>
             </motion.li>
           ))}
@@ -83,10 +83,10 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
       </ul>
 
       {/* tablets and up */}
-      <div className="ticks hidden overflow-x-auto rounded-sm border bg-paper-raised/70 md:block">
+      <div className="card hidden overflow-hidden md:block"><div className="overflow-x-auto">
         <table className="w-full text-sm" aria-label={label}>
           <thead>
-            <tr className="border-b border-line-strong/60 text-left text-xs text-ink-faint">
+            <tr className="bg-teal text-left text-sm text-white">
               {columns.map((c) => {
                 const active = sort?.key === c.key
                 return (
@@ -94,16 +94,16 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
                     key={c.key}
                     scope="col"
                     aria-sort={active ? (sort?.desc ? "descending" : "ascending") : undefined}
-                    className={cn("h-10 px-3 font-medium whitespace-nowrap first:pl-4", c.hideBelow && hide[c.hideBelow], c.align === "right" && "text-right")}
+                    className={cn("h-14 px-3 font-semibold whitespace-nowrap first:pl-5 last:pr-5", c.hideBelow && hide[c.hideBelow], c.align === "right" && "text-right")}
                   >
                     {c.sort ? (
                       <button
                         type="button"
                         onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, desc: !s.desc } : { key: c.key, desc: true }))}
-                        className={cn("inline-flex items-center gap-1 hover:text-ink", active && "text-ink")}
+                        className={cn("inline-flex items-center gap-1 text-white/80 hover:text-white", active && "text-white")}
                       >
                         {c.head}
-                        {active && (sort?.desc ? <ArrowDown className="size-3 text-cyan" /> : <ArrowUp className="size-3 text-cyan" />)}
+                        {active && (sort?.desc ? <ArrowDown className="size-3.5 text-mint" /> : <ArrowUp className="size-3.5 text-mint" />)}
                       </button>
                     ) : (
                       c.head
@@ -124,12 +124,12 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.35, ease: EXPO, opacity: { duration: 0.2, delay: Math.min(i, 12) * 0.015 } }}
                   onClick={() => onOpen?.(r)}
-                  className={cn("border-b border-dashed border-line last:border-b-0", onOpen && "cursor-pointer hover:bg-ink/4")}
+                  className={cn("border-b border-line last:border-b-0", onOpen && "cursor-pointer transition-colors hover:bg-mint-50")}
                 >
                   {columns.map((c, ci) => (
                     <td
                       key={c.key}
-                      className={cn("h-12 px-3 first:pl-4", c.hideBelow && hide[c.hideBelow], c.align === "right" && "text-right", c.className)}
+                      className={cn("h-16 px-3 first:pl-5 last:pr-5", c.hideBelow && hide[c.hideBelow], c.align === "right" && "text-right", c.className)}
                     >
                       {ci === 0 && onOpen ? (
                         <button
@@ -152,14 +152,14 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
             </AnimatePresence>
           </tbody>
         </table>
-      </div>
+      </div></div>
 
       <div className="mt-3 flex items-center gap-3 text-xs text-ink-faint">
         <span>
           Menampilkan <span className="num text-ink-soft">{shown.length}</span> dari <span className="num text-ink-soft">{rows.length}</span>
         </span>
         {limit < rows.length && (
-          <Button variant="outline" size="sm" className="ml-auto" onClick={() => setLimit((l) => l + pageSize)}>
+          <Button variant="secondary" size="sm" className="ml-auto" onClick={() => setLimit((l) => l + pageSize)}>
             Tampilkan {Math.min(pageSize, rows.length - limit)} lagi
           </Button>
         )}
@@ -170,15 +170,15 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
 
 export function SearchField({ value, onChange, placeholder = "Cari nama, IP, MAC, serial, user" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
-    <label className="relative flex h-10 w-full items-center sm:w-72">
-      <Search className="pointer-events-none absolute left-3 size-4 text-ink-faint" aria-hidden />
+    <label className="relative flex h-11 w-full items-center sm:w-80">
+      <Search className="pointer-events-none absolute left-4 size-4 text-ink-faint" aria-hidden />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Saring daftar"
-        className="h-10 w-full rounded-sm border bg-paper-deep/60 pr-3 pl-9 text-base outline-none placeholder:text-ink-faint focus:border-cyan/70 sm:text-sm"
+        className="h-11 w-full rounded-full border border-teal/15 bg-white pr-4 pl-10 text-base outline-none transition placeholder:text-ink-faint focus:border-teal focus:ring-4 focus:ring-mint sm:text-sm"
       />
     </label>
   )

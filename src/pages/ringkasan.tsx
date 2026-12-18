@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowRight, Power, Ticket, TriangleAlert, Usb, Wifi } from "lucide-react"
-import { useMemo, useState } from "react"
+import { ArrowRight, ChevronRight, Command, LogIn, Power, Ticket, TriangleAlert, Usb, Wifi, Download } from "lucide-react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts"
 import { AnimatedNumber } from "@/components/bp/animated-number"
@@ -10,23 +10,34 @@ import { PageHeader } from "@/components/bp/page-header"
 import { Panel } from "@/components/bp/panel"
 import { Item, Stagger } from "@/components/bp/reveal"
 import { Seg } from "@/components/bp/seg"
-import { StatusDot, Tag } from "@/components/bp/tone"
+import { Avatar, Tag } from "@/components/bp/tone"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { FLAG_TEXT, onHours, TARIF, WATT } from "@/data/derive"
-import { UNIT_NAME, UNITS } from "@/data/generate"
+import { UNIT_NAME, UNIT_PLACE, UNITS } from "@/data/generate"
 import { useData, type PcView } from "@/data/store"
 import type { EventType } from "@/data/types"
 import { fmtAgo, fmtDay, fmtDuration, fmtInt, fmtRupiah, fmtTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePcParam } from "@/lib/use-pc"
 
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+const WIB = 7 * HOUR
+
 export default function Ringkasan() {
   const ready = useSimulatedLoad("ringkasan", 700)
+  const { list } = useData()
+  const act = list.filter((p) => p.flag === "matikan" || p.flag === "konfirmasi").length
   return (
     <>
       <PageHeader
-        title="Ringkasan"
-        lead="Kondisi semua PC kantor saat ini: mana yang menyala, mana yang perlu dimatikan, dan mana yang bermasalah."
+        title="Pantau PC kantor"
+        lead="Kondisi semua PC saat ini: mana yang menyala, mana yang perlu dimatikan, dan mana yang bermasalah."
+        action={
+          <Link to="/daya?f=tindakan" className="inline-flex h-10 items-center gap-1 rounded-full bg-salmon px-4 text-sm font-semibold text-ink shadow-lg shadow-salmon/30 transition hover:bg-salmon-600 active:scale-[0.98]">
+            Lihat {act} PC perlu tindakan <ChevronRight className="size-4" />
+          </Link>
+        }
       />
       {ready ? <Content /> : <PageSkeleton variant="dash" />}
     </>
@@ -34,111 +45,126 @@ export default function Ringkasan() {
 }
 
 function Content() {
-  const { list, tickets, fleet } = useData()
+  const { list, tickets, now } = useData()
   const online = list.filter((p) => p.online).length
   const act = list.filter((p) => p.flag === "matikan" || p.flag === "konfirmasi")
   const high = list.filter((p) => p.problems.some((x) => x.sev === 1)).length
   const newTickets = tickets.filter((t) => t.status === "baru").length
-  const kwh = list.reduce((s, p) => s + p.hours7d, 0) * (WATT / 1000)
-  const waste = useMemo(() => offHoursKwh(list, fleet[0]?.ts ?? 0), [list, fleet])
 
   return (
-    <Stagger className="space-y-4">
-      {/* Title block: one measured strip, read left to right like the corner block of a drawing. */}
-      <Item>
-        <section aria-label="Angka utama" className="ticks grid grid-cols-2 rounded-sm border bg-paper-raised/70 md:grid-cols-3 xl:grid-cols-5">
-          <Figure label="PC menyala sekarang" to="/daya">
-            <div className="flex items-baseline gap-1.5">
-              <AnimatedNumber value={online} signal="none" className="text-[2rem] leading-none font-medium" />
-              <span className="num text-sm text-ink-faint">/ {list.length}</span>
-            </div>
-            <Fraction value={online / list.length} />
-          </Figure>
-          <Figure label="≥24 jam, perlu tindakan" to="/daya?f=tindakan" tone={act.length ? "warn" : undefined}>
-            <AnimatedNumber value={act.length} signal="up-bad" className="text-[2rem] leading-none font-medium" />
-            <p className="mt-2 text-xs text-ink-soft">
-              {act.filter((p) => p.flag === "matikan").length} harus dimatikan, {act.filter((p) => p.flag === "konfirmasi").length} perlu dipastikan
-            </p>
-          </Figure>
-          <Figure label="Masalah tingkat tinggi" to="/masalah" tone={high ? "danger" : undefined}>
-            <AnimatedNumber value={high} signal="up-bad" className="text-[2rem] leading-none font-medium" />
-            <p className="mt-2 text-xs text-ink-soft">PC dengan disk, antivirus, atau IP yang harus segera dicek</p>
-          </Figure>
-          <Figure label="Tiket baru" to="/tiket">
-            <AnimatedNumber value={newTickets} signal="up-bad" className="text-[2rem] leading-none font-medium" />
-            <p className="mt-2 text-xs text-ink-soft">{tickets.filter((t) => t.status === "proses").length} sedang dikerjakan</p>
-          </Figure>
-          <Figure label="Listrik 7 hari" className="col-span-2 md:col-span-2 xl:col-span-1">
-            <div className="flex items-baseline gap-1.5">
-              <AnimatedNumber value={kwh} format={(n) => fmtInt(n)} className="text-[2rem] leading-none font-medium" />
-              <span className="text-sm text-ink-faint">kWh</span>
-            </div>
-            <p className="mt-2 text-xs text-ink-soft">
-              <span className="num text-warn">{fmtRupiah(waste * TARIF)}</span> terpakai di luar jam kerja oleh PC non-pelayanan
-            </p>
-          </Figure>
-        </section>
+    <Stagger className="space-y-5">
+      <Item className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+        <Stat value={online} label="PC menyala" sub={`dari ${list.length} PC`} />
+        <Stat value={act.length} label="≥24 jam, perlu tindakan" tone={act.length ? "salmon" : undefined} signal="up-bad" />
+        <Stat value={high} label="Masalah tingkat tinggi" tone={high ? "salmon" : undefined} signal="up-bad" />
+        <Stat value={newTickets} label="Tiket baru" sub={`${tickets.filter((t) => t.status === "proses").length} dikerjakan`} signal="up-bad" />
       </Item>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Item className="xl:col-span-2">
-          <FleetChart />
+      <div className="grid items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Item className="lg:sticky lg:top-10">
+          <TodayCard />
         </Item>
-        <Item>
-          <UnitPanel />
-        </Item>
+        <div className="min-w-0 space-y-5">
+          <Item>
+            <FleetChart />
+          </Item>
+          <Item>
+            <ActionPanel />
+          </Item>
+        </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Item className="xl:col-span-2">
-          <ActionPanel />
+      <Item>
+        <UnitWeek now={now} />
+      </Item>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Item>
+          <ProblemKinds />
         </Item>
         <Item>
           <Feed />
         </Item>
       </div>
-
-      <Item>
-        <ProblemKinds />
-      </Item>
     </Stagger>
   )
 }
 
-function Figure({ label, children, to, tone, className }: { label: string; children: React.ReactNode; to?: string; tone?: "warn" | "danger"; className?: string }) {
-  const body = (
-    <>
-      <div className="mb-2 flex items-center gap-2 text-xs text-ink-soft">
-        {tone && <span className={cn("size-1.5 rounded-full", tone === "warn" ? "bg-warn" : "bg-danger")} aria-hidden />}
-        {label}
-        {to && <ArrowRight className="ml-auto size-3.5 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />}
-      </div>
-      {children}
-    </>
-  )
-  const cls = cn(
-    "group block border-line p-4 [&:not(:last-child)]:border-r max-md:[&:nth-child(2n)]:border-r-0 max-md:[&:nth-child(-n+4)]:border-b md:max-xl:[&:nth-child(3n)]:border-r-0 md:max-xl:[&:nth-child(-n+3)]:border-b",
-    to && "transition-colors hover:bg-ink/4",
-    className,
-  )
-  return to ? (
-    <Link to={to} className={cls}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
-  )
-}
-
-function Fraction({ value }: { value: number }) {
+function Stat({ value, label, sub, tone, signal = "none" }: { value: number; label: string; sub?: string; tone?: "salmon"; signal?: "up-bad" | "none" }) {
   return (
-    <div className="mt-3 h-1.5 overflow-hidden rounded-[1px] bg-ink/10">
-      <div className="h-full origin-left bg-online transition-transform duration-700 ease-[var(--ease-out-expo)]" style={{ transform: `scaleX(${value})` }} />
+    <div className="card p-4 lg:p-5">
+      <AnimatedNumber value={value} signal={signal} className={cn("block text-3xl font-extrabold tracking-tight", tone ? "text-salmon-700" : "text-teal")} />
+      <div className="mt-1 text-[0.6875rem] leading-snug font-semibold tracking-wide text-ink-faint uppercase">{label}</div>
+      {sub && <div className="mt-0.5 text-xs text-ink-faint">{sub}</div>}
     </div>
   )
 }
 
-const fleetConfig = { online: { label: "PC menyala", color: "var(--cyan)" } } satisfies ChartConfig
+/** The dark teal card from JAM's weekly view: today at a glance, then each building. */
+function TodayCard() {
+  const { list, now, fleet } = useData()
+  const online = list.filter((p) => p.online).length
+  const kwh = list.reduce((s, p) => s + p.hours7d, 0) * (WATT / 1000)
+  const waste = useMemo(() => offHoursKwh(list, fleet[0]?.ts ?? 0), [list, fleet])
+  const date = new Date(now).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })
+  const buildings = ["Gedung A", "Gedung B", "Gedung C"].map((b) => {
+    const pcs = list.filter((p) => p.building === b)
+    return { b, total: pcs.length, on: pcs.filter((p) => p.online).length, act: pcs.filter((p) => p.flag === "matikan" || p.flag === "konfirmasi").length }
+  })
+  return (
+    <div className="card overflow-hidden">
+      <div className="bg-teal p-5 text-white">
+        <div className="text-[0.6875rem] font-semibold tracking-[0.14em] text-mint uppercase">Hari ini</div>
+        <div className="mt-1 text-xl leading-snug font-bold">{date}</div>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <Mini value={online} label="Menyala" />
+          <Mini value={kwh} label="kWh 7 hari" />
+          <Mini value={waste} label="kWh boros" />
+        </div>
+        <p className="mt-3 text-xs text-white/75">
+          Listrik di luar jam kerja ≈ <span className="tnum font-semibold text-white">{fmtRupiah(waste * TARIF)}</span> dalam 7 hari.
+        </p>
+      </div>
+      <div className="flex gap-2 p-3">
+        <Link to="/daya" className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-salmon text-sm font-semibold text-ink transition hover:bg-salmon-600">
+          Online / Offline
+        </Link>
+        <button
+          type="button"
+          onClick={() => document.getElementById("per-unit")?.scrollIntoView({ behavior: "smooth" })}
+          className="inline-flex h-10 items-center justify-center rounded-full bg-teal-50 px-4 text-sm font-semibold text-teal transition hover:bg-mint"
+        >
+          Per unit
+        </button>
+      </div>
+      <ul className="border-t border-line px-5 py-3">
+        {buildings.map((x) => (
+          <li key={x.b} className="flex items-center gap-2 py-2 text-sm">
+            <span className="font-semibold text-teal">{x.b}</span>
+            <span className="text-ink-faint">{x.total} PC</span>
+            <span className="ml-auto flex gap-1.5">
+              <span className="chip bg-mint text-teal">
+                <AnimatedNumber value={x.on} /> nyala
+              </span>
+              {x.act > 0 && <span className="chip bg-blush text-teal-700">{x.act} ≥24 j</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Mini({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-xl bg-white/10 px-2 py-2.5 text-center">
+      <AnimatedNumber value={value} format={(n) => fmtInt(n)} className="block text-lg font-bold" />
+      <div className="mt-0.5 text-[0.6875rem] font-semibold tracking-wide text-white/75 uppercase">{label}</div>
+    </div>
+  )
+}
+
+const fleetConfig = { online: { label: "PC menyala", color: "var(--teal)" } } satisfies ChartConfig
 
 function FleetChart() {
   const { fleet, list } = useData()
@@ -161,33 +187,29 @@ function FleetChart() {
           className="pb-0"
         />
       }
-      bodyClassName="pt-2 pl-1"
+      bodyClassName="pt-2 pl-2 lg:pl-3"
     >
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={range} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-          <ChartContainer config={fleetConfig} className="aspect-auto h-64 w-full sm:h-72">
+        <motion.div key={range} initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <ChartContainer config={fleetConfig} className="aspect-auto h-60 w-full sm:h-72">
             <AreaChart data={data} margin={{ left: 0, right: 8, top: 18, bottom: 0 }}>
               <defs>
-                <pattern id="hatch-fleet" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="7" stroke="var(--cyan)" strokeOpacity=".35" strokeWidth="1.2" />
-                </pattern>
+                <linearGradient id="fill-fleet" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--mint)" stopOpacity={1} />
+                  <stop offset="100%" stopColor="var(--mint)" stopOpacity={0.15} />
+                </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="2 4" />
+              <CartesianGrid vertical={false} stroke="var(--line)" />
               <XAxis
                 dataKey="ts"
                 tickLine={false}
-                axisLine={{ stroke: "var(--line-strong)" }}
+                axisLine={false}
                 minTickGap={36}
                 tickFormatter={(v) => (range === "24" ? fmtTime(v) : fmtDay(v))}
                 interval={range === "24" ? 3 : 23}
               />
               <YAxis width={34} tickLine={false} axisLine={false} domain={[0, list.length]} />
-              <ReferenceLine
-                y={peak}
-                stroke="var(--warn)"
-                strokeDasharray="4 4"
-                label={{ value: `puncak ${peak}`, position: "insideTopRight", fill: "var(--warn)", fontSize: 11 }}
-              />
+              <ReferenceLine y={peak} stroke="var(--salmon)" strokeDasharray="4 4" label={{ value: `puncak ${peak}`, position: "insideTopRight", fill: "var(--salmon-700)", fontSize: 11, fontWeight: 600 }} />
               <ChartTooltip
                 cursor={{ stroke: "var(--line-strong)" }}
                 content={
@@ -199,7 +221,7 @@ function FleetChart() {
                   />
                 }
               />
-              <Area dataKey="online" type="stepAfter" stroke="var(--cyan)" strokeWidth={1.6} fill="url(#hatch-fleet)" animationDuration={1100} />
+              <Area dataKey="online" type="monotone" stroke="var(--teal)" strokeWidth={2} fill="url(#fill-fleet)" animationDuration={1100} />
             </AreaChart>
           </ChartContainer>
         </motion.div>
@@ -208,43 +230,124 @@ function FleetChart() {
   )
 }
 
-function UnitPanel() {
-  const { list } = useData()
+/** JAM's weekly table: units down the side, days across, dark squares with counts. */
+function UnitWeek({ now }: { now: number }) {
+  const { list, fleet } = useData()
+  const start = fleet[0]?.ts ?? now - 167 * HOUR
+  const today0 = Math.floor((now + WIB) / DAY) * DAY - WIB
+  const days = Array.from({ length: 7 }, (_, i) => today0 - (6 - i) * DAY)
+  const dayName = (ts: number) => new Date(ts).toLocaleDateString("id-ID", { weekday: "short", timeZone: "Asia/Jakarta" })
+  const dayNum = (ts: number) => new Date(ts).toLocaleDateString("id-ID", { day: "numeric", timeZone: "Asia/Jakarta" })
+  const onThatDay = (p: PcView, d0: number) => {
+    for (let h = 0; h < 24; h++) {
+      const i = Math.round((d0 + h * HOUR - start) / HOUR)
+      if (i >= 0 && i < p.uptime.length && p.uptime[i]) return true
+    }
+    return false
+  }
+  const overnight = (p: PcView, d0: number) => {
+    const i = Math.round((d0 + 3 * HOUR - start) / HOUR)
+    return p.role !== "pelayanan" && i >= 0 && i < p.uptime.length && p.uptime[i]
+  }
   const rows = UNITS.map((u) => {
     const pcs = list.filter((p) => p.unit === u)
-    return { u, total: pcs.length, on: pcs.filter((p) => p.online).length, bad: pcs.filter((p) => p.problems.some((x) => x.sev === 1)).length }
-  }).sort((a, b) => b.total - a.total)
-  const max = Math.max(...rows.map((r) => r.total))
+    return {
+      u,
+      pcs,
+      cells: days.map((d0) => ({ on: pcs.filter((p) => onThatDay(p, d0)).length, night: pcs.filter((p) => overnight(p, d0)).length })),
+      on: pcs.filter((p) => p.online).length,
+      act: pcs.filter((p) => p.flag === "matikan" || p.flag === "konfirmasi").length,
+    }
+  }).sort((a, b) => b.pcs.length - a.pcs.length)
+
+  const cell = (c: { on: number; night: number }, today: boolean) =>
+    c.night > 0 ? (
+      <span className="grid size-9 place-items-center rounded-lg bg-blush text-xs font-bold text-teal-700" title={`${c.night} PC non-pelayanan menyala jam 03.00`}>
+        {c.night}!
+      </span>
+    ) : c.on > 0 ? (
+      <span className={cn("tnum grid size-9 place-items-center rounded-lg text-xs font-bold", today ? "border-2 border-salmon bg-white text-teal" : "bg-teal text-white")}>{c.on}</span>
+    ) : (
+      <span className="grid size-9 place-items-center rounded-lg bg-teal-50 text-xs text-ink-faint">·</span>
+    )
+
   return (
-    <Panel title="Per unit" meta="menyala dari total" className="h-full">
-      <ul className="space-y-2.5">
+    <section id="per-unit" className="scroll-mt-24" aria-label="Per unit, 7 hari">
+      {/* phones: one card per unit */}
+      <div className="space-y-3 md:hidden">
+        <h2 className="text-base font-bold text-teal">Per unit</h2>
         {rows.map((r) => (
-          <li key={r.u} className="grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-sm">
-            <span className="truncate text-ink-soft" title={UNIT_NAME[r.u]}>
-              {UNIT_NAME[r.u]}
-            </span>
-            <div className="relative h-3" style={{ width: `${(r.total / max) * 100}%` }}>
-              <div className="hatch absolute inset-0 rounded-[1px] border border-line text-ink/20" />
-              <div
-                className="absolute inset-y-0 left-0 w-full origin-left rounded-[1px] bg-cyan/85 transition-transform duration-700 ease-[var(--ease-out-expo)]"
-                style={{ transform: `scaleX(${r.total ? r.on / r.total : 0})` }}
-              />
+          <div key={r.u} className="card flex items-center gap-3 p-4">
+            <Avatar text={r.u.slice(0, 2)} />
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-ink">{UNIT_NAME[r.u]}</div>
+              <div className="truncate text-xs text-ink-faint">
+                {UNIT_PLACE[r.u][0]}, Lt {UNIT_PLACE[r.u][1]} · {r.pcs.length} PC
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <span className="chip bg-mint text-teal">{r.on} nyala</span>
+                {r.act > 0 && <span className="chip bg-blush text-teal-700">{r.act} ≥24 jam</span>}
+              </div>
             </div>
-            <span className="num text-right text-xs text-ink-soft">
-              <AnimatedNumber value={r.on} className="text-ink" />/{r.total}
-            </span>
-          </li>
+          </div>
         ))}
-      </ul>
-      <div className="mt-4 flex gap-4 text-xs text-ink-faint">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[1px] bg-cyan/85" /> menyala
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="hatch size-2.5 rounded-[1px] border border-line text-ink/30" /> mati
-        </span>
       </div>
-    </Panel>
+
+      {/* tablets and up: the weekly table */}
+      <div className="card hidden overflow-hidden md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-teal text-white">
+                <th scope="col" className="h-16 px-5 text-left font-semibold">Unit</th>
+                <th scope="col" className="px-3 text-left font-semibold">Lokasi</th>
+                {days.map((d, i) => (
+                  <th key={d} scope="col" className={cn("w-12 px-1 text-center font-semibold", i === 6 && "text-mint")}>
+                    <div>{dayName(d)}</div>
+                    <div className="text-[0.6875rem] font-medium opacity-70">{dayNum(d)}</div>
+                  </th>
+                ))}
+                <th scope="col" className="px-5 text-left font-semibold">Sekarang</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.u} className="border-b border-line last:border-b-0">
+                  <td className="py-3 pr-3 pl-5">
+                    <div className="flex items-center gap-3">
+                      <Avatar text={r.u.slice(0, 2)} />
+                      <div>
+                        <div className="font-bold text-ink">{UNIT_NAME[r.u]}</div>
+                        <div className="text-xs text-ink-faint">{r.pcs.length} PC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 text-ink-faint">
+                    {UNIT_PLACE[r.u][0]}, Lt {UNIT_PLACE[r.u][1]}
+                  </td>
+                  {r.cells.map((c, i) => (
+                    <td key={i} className="px-1 text-center">
+                      <span className="inline-grid">{cell(c, i === 6)}</span>
+                    </td>
+                  ))}
+                  <td className="px-5">
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="chip bg-mint text-teal">
+                        <AnimatedNumber value={r.on} /> nyala
+                      </span>
+                      {r.act > 0 && <span className="chip bg-blush text-teal-700">{r.act} ≥24 j</span>}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="border-t border-line px-5 py-3 text-xs text-ink-faint">
+          Angka = jumlah PC yang menyala hari itu. <b className="text-teal-700">n!</b> = PC non-pelayanan yang masih menyala jam 03.00.
+        </p>
+      </div>
+    </section>
   )
 }
 
@@ -256,7 +359,7 @@ function ActionPanel() {
     pcs: list.filter((p) => p.flag === f).sort((a, b) => onHours(b, now) - onHours(a, now)),
   }))
   return (
-    <Panel title="Perlu tindakan" meta="PC menyala 24 jam atau lebih" bodyClassName="p-2">
+    <Panel title="Perlu tindakan" meta="PC menyala 24 jam atau lebih" bodyClassName="px-2 pb-3 lg:px-3">
       {groups.map(({ f, pcs }, gi) => (
         <Collapse
           key={f}
@@ -264,28 +367,30 @@ function ActionPanel() {
           summary={
             <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
               <Tag tone={FLAG_TEXT[f].tone}>{FLAG_TEXT[f].label}</Tag>
-              <span className="num ml-auto text-sm sm:order-last">{pcs.length} PC</span>
-              <span className="w-full text-sm text-ink-soft sm:w-auto">{FLAG_TEXT[f].why}</span>
+              <span className="tnum ml-auto text-sm font-bold text-teal sm:order-last">{pcs.length} PC</span>
+              <span className="w-full text-sm text-ink-faint sm:w-auto">{FLAG_TEXT[f].why}</span>
             </span>
           }
         >
           {pcs.length === 0 ? (
             <p className="px-10 pb-3 text-sm text-ink-faint">Tidak ada. Semua PC di grup ini sudah dimatikan.</p>
           ) : (
-            <ul className="mb-2 ml-9 divide-y divide-dashed divide-line border-l border-dashed">
+            <ul className="mx-2 mb-2 space-y-2">
               {pcs.slice(0, 5).map((p) => (
                 <li key={p.mac}>
-                  <button type="button" onClick={() => open(p.mac)} className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-ink/5">
-                    <StatusDot online={p.online} />
-                    <span className="font-medium">{p.hostname}</span>
-                    <span className="hidden text-ink-faint sm:inline">{UNIT_NAME[p.unit]}</span>
-                    <span className="tnum ml-auto text-ink-soft">{fmtDuration(onHours(p, now))}</span>
+                  <button type="button" onClick={() => open(p.mac)} className="flex w-full items-center gap-3 rounded-xl bg-mint-50 px-3 py-2.5 text-left text-sm transition-colors hover:bg-mint">
+                    <Avatar text={p.unit.slice(0, 2)} online={p.online} className="size-9 text-xs" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold text-ink">{p.hostname}</span>
+                      <span className="block truncate text-xs text-ink-faint">{p.room}</span>
+                    </span>
+                    <span className="tnum shrink-0 text-xs font-semibold text-teal">{fmtDuration(onHours(p, now))}</span>
                   </button>
                 </li>
               ))}
               {pcs.length > 5 && (
                 <li>
-                  <Link to="/daya?f=tindakan" className="flex min-h-11 items-center gap-2 px-3 text-sm text-cyan hover:underline">
+                  <Link to="/daya?f=tindakan" className="flex min-h-10 items-center gap-1.5 px-3 text-sm font-semibold text-salmon-700 hover:underline">
                     Lihat {pcs.length - 5} PC lainnya <ArrowRight className="size-3.5" />
                   </Link>
                 </li>
@@ -299,40 +404,44 @@ function ActionPanel() {
 }
 
 const EVENT_ICON: Record<EventType, { icon: typeof Power; cls: string; label: string }> = {
-  nyala: { icon: Power, cls: "text-online", label: "Nyala" },
-  mati: { icon: Power, cls: "text-ink-faint", label: "Mati" },
-  ip: { icon: Wifi, cls: "text-cyan", label: "IP" },
-  masalah: { icon: TriangleAlert, cls: "text-warn", label: "Masalah" },
-  tiket: { icon: Ticket, cls: "text-cyan", label: "Tiket" },
-  flashdisk: { icon: Usb, cls: "text-warn", label: "Flashdisk" },
+  nyala: { icon: Power, cls: "bg-mint text-teal", label: "Nyala" },
+  mati: { icon: Power, cls: "bg-teal-50 text-ink-faint", label: "Mati" },
+  ip: { icon: Wifi, cls: "bg-teal-50 text-teal", label: "IP" },
+  masalah: { icon: TriangleAlert, cls: "bg-blush text-teal-700", label: "Masalah" },
+  tiket: { icon: Ticket, cls: "bg-kuning-50 text-warn", label: "Tiket" },
+  flashdisk: { icon: Usb, cls: "bg-kuning-50 text-warn", label: "Flashdisk" },
+  login: { icon: LogIn, cls: "bg-teal-50 text-teal", label: "Masuk" },
+  update: { icon: Download, cls: "bg-mint text-teal", label: "Update" },
+  perintah: { icon: Command, cls: "bg-teal-50 text-teal", label: "Perintah" },
 }
 
 function Feed() {
   const { events, byMac, now } = useData()
   const { open } = usePcParam()
   return (
-    <Panel title="Aktivitas terbaru" meta="langsung" className="h-full" bodyClassName="p-0">
+    <Panel title="Aktivitas terbaru" meta="diperbarui langsung" className="h-full" bodyClassName="px-3 pb-3 pt-2 lg:px-3">
       <ul className="max-h-[26rem] overflow-y-auto" aria-live="polite">
         <AnimatePresence initial={false}>
-          {events.slice(0, 12).map((e) => {
+          {events.slice(0, 14).map((e) => {
             const pc = byMac.get(e.mac)
             const meta = EVENT_ICON[e.type]
             return (
               <motion.li
                 key={e.id}
                 layout
-                initial={{ opacity: 0, height: 0, backgroundColor: "oklch(0.84 0.115 212 / 0.16)" }}
-                animate={{ opacity: 1, height: "auto", backgroundColor: "oklch(0.84 0.115 212 / 0)" }}
+                initial={{ opacity: 0, height: 0, filter: "blur(6px)" }}
+                animate={{ opacity: 1, height: "auto", filter: "blur(0px)" }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], backgroundColor: { duration: 1.6 } }}
-                className="overflow-hidden border-b border-dashed last:border-b-0"
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="overflow-hidden"
               >
-                <button type="button" onClick={() => open(e.mac)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-ink/4">
-                  <meta.icon className={cn("mt-0.5 size-4 shrink-0", meta.cls)} aria-label={meta.label} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">
-                      <span className="font-medium">{pc?.hostname}</span> <span className="text-ink-soft">{e.detail}</span>
-                    </span>
+                <button type="button" onClick={() => open(e.mac)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-mint-50">
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", meta.cls)} aria-label={meta.label}>
+                    <meta.icon className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm">
+                    <span className="block truncate font-bold text-ink">{pc?.hostname}</span>
+                    <span className="block truncate text-xs text-ink-faint">{e.detail}</span>
                   </span>
                   <span className="tnum shrink-0 text-xs text-ink-faint">{fmtAgo(e.ts, now)}</span>
                 </button>
@@ -345,7 +454,8 @@ function Feed() {
   )
 }
 
-const kindConfig = { n: { label: "PC", color: "var(--warn)" } } satisfies ChartConfig
+const kindConfig = { n: { label: "PC", color: "var(--salmon)" } } satisfies ChartConfig
+const SEV_FILL: Record<number, string> = { 1: "var(--salmon)", 2: "var(--kuning)", 3: "var(--idle)" }
 
 function ProblemKinds() {
   const { list } = useData()
@@ -355,49 +465,51 @@ function ProblemKinds() {
       const c = counts.get(x.kind) ?? { n: 0, sev: x.sev }
       counts.set(x.kind, { n: c.n + 1, sev: Math.min(c.sev, x.sev) })
     }
-  const data = [...counts.entries()].map(([kind, v]) => ({ kind, ...v })).sort((a, b) => b.n - a.n).slice(0, 8)
+  const data = [...counts.entries()].map(([kind, v]) => ({ kind, ...v })).sort((a, b) => b.n - a.n).slice(0, 9)
   return (
     <Panel
       title="Masalah terbanyak"
       meta="jumlah PC per jenis masalah"
+      className="h-full"
       action={
-        <Link to="/masalah" className="inline-flex h-9 items-center gap-1.5 text-sm text-cyan hover:underline">
-          Semua masalah <ArrowRight className="size-3.5" />
+        <Link to="/masalah" className="inline-flex h-9 items-center gap-1 rounded-full bg-teal-50 px-3 text-sm font-semibold text-teal hover:bg-mint">
+          Semua <ChevronRight className="size-4" />
         </Link>
       }
     >
-      <ChartContainer config={kindConfig} className="aspect-auto w-full" style={{ height: data.length * 34 + 10 }}>
-        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 30, top: 0, bottom: 0 }} barCategoryGap={8}>
-          <defs>
-            {(["danger", "warn", "idle"] as const).map((t) => (
-              <pattern key={t} id={`hatch-${t}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="6" height="6" fill={`var(--${t})`} fillOpacity=".18" />
-                <line x1="0" y1="0" x2="0" y2="6" stroke={`var(--${t})`} strokeOpacity=".8" strokeWidth="1.4" />
-              </pattern>
-            ))}
-          </defs>
+      <ChartContainer config={kindConfig} className="aspect-auto w-full" style={{ height: data.length * 36 + 10 }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 0, right: 30, top: 0, bottom: 0 }} barCategoryGap={9}>
           <XAxis type="number" dataKey="n" hide domain={[0, "dataMax"]} />
-          <YAxis type="category" dataKey="kind" width={150} tickLine={false} axisLine={false} tick={{ fill: "var(--ink-soft)", fontSize: 12 }} />
-          <ChartTooltip cursor={{ fill: "oklch(0.96 0.01 240 / 0.04)" }} content={<ChartTooltipContent hideIndicator />} />
+          <YAxis type="category" dataKey="kind" width={160} tickLine={false} axisLine={false} tick={{ fill: "var(--ink-soft)", fontSize: 12, fontWeight: 500 }} />
+          <ChartTooltip cursor={{ fill: "var(--mint-50)" }} content={<ChartTooltipContent hideIndicator />} />
           <Bar
             dataKey="n"
-            radius={1}
             animationDuration={900}
-            label={{ position: "right", fill: "var(--ink)", fontSize: 12, fontFamily: "var(--font-mono)" }}
+            label={{ position: "right", fill: "var(--teal)", fontSize: 12, fontWeight: 700 }}
             shape={(props: unknown) => {
               const { x, y, width, height, payload } = props as { x: number; y: number; width: number; height: number; payload: { sev: number } }
-              const t = payload.sev === 1 ? "danger" : payload.sev === 2 ? "warn" : "idle"
-              return <rect x={x} y={y} width={Math.max(0, width)} height={height} fill={`url(#hatch-${t})`} stroke={`var(--${t})`} strokeWidth={1} rx={1} />
+              return <rect x={x} y={y} width={Math.max(0, width)} height={height} fill={SEV_FILL[payload.sev]} rx={height / 2} />
             }}
           />
         </BarChart>
       </ChartContainer>
-      <div className="mt-2 flex gap-4 text-xs text-ink-faint">
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] border border-danger bg-danger/30" /> tinggi</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] border border-warn bg-warn/30" /> sedang</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] border border-idle bg-idle/30" /> rendah</span>
-      </div>
+      <Legend />
     </Panel>
+  )
+}
+
+function Legend() {
+  const dot = (c: string, t: ReactNode) => (
+    <span className="flex items-center gap-1.5">
+      <span className={cn("size-2.5 rounded-full", c)} /> {t}
+    </span>
+  )
+  return (
+    <div className="mt-3 flex gap-4 text-xs text-ink-faint">
+      {dot("bg-salmon", "tinggi")}
+      {dot("bg-kuning", "sedang")}
+      {dot("bg-idle", "rendah")}
+    </div>
   )
 }
 
@@ -408,7 +520,7 @@ function offHoursKwh(list: PcView[], start: number) {
     if (p.role === "pelayanan") continue
     p.uptime.forEach((on, h) => {
       if (!on) return
-      const d = new Date(start + h * 3_600_000 + 7 * 3_600_000)
+      const d = new Date(start + h * HOUR + WIB)
       const hr = d.getUTCHours()
       const wd = d.getUTCDay()
       if (wd === 0 || wd === 6 || hr < 7 || hr >= 17) hours++
@@ -416,4 +528,3 @@ function offHoursKwh(list: PcView[], start: number) {
   }
   return hours * (WATT / 1000)
 }
-

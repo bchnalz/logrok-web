@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react"
 import { useSearchParams } from "react-router"
-import { AnimatedNumber } from "@/components/bp/animated-number"
 import { DataList, SearchField, type Column } from "@/components/bp/data-list"
 import { PageSkeleton, useSimulatedLoad } from "@/components/bp/loading"
 import { PageHeader } from "@/components/bp/page-header"
 import { Item, Stagger } from "@/components/bp/reveal"
+import { StatCard } from "@/components/bp/stat-card"
 import { Seg } from "@/components/bp/seg"
 import { StatusDot, Tag } from "@/components/bp/tone"
 import { matchPc } from "@/components/search-dialog"
@@ -61,7 +61,12 @@ function Content() {
         </span>
       ),
     },
-    { key: "unit", head: "Unit", sort: (p) => p.unit, cell: (p) => <span className="text-ink-soft">{UNIT_NAME[p.unit]}</span>, hideBelow: "lg" },
+    { key: "unit", head: "Unit", sort: (p) => p.unit, cell: (p) => (
+        <span className="flex flex-col leading-tight">
+          <span className="text-ink-soft">{UNIT_NAME[p.unit]}</span>
+          <span className="text-xs text-ink-faint">{p.building}, Lt {p.floor}</span>
+        </span>
+      ), hideBelow: "lg" },
     { key: "ip", head: "IP", sort: (p) => p.ip, cell: (p) => <span className="num text-xs text-ink-soft">{p.ip}</span> },
     {
       key: "sejak",
@@ -76,8 +81,8 @@ function Content() {
       sort: (p) => p.hours7d,
       cell: (p) => (
         <span className="flex items-center gap-2">
-          <span className="relative h-1.5 w-24 overflow-hidden rounded-[1px] bg-ink/10">
-            <span className="absolute inset-y-0 left-0 w-full origin-left bg-cyan/80" style={{ transform: `scaleX(${p.hours7d / maxH})` }} />
+          <span className="relative h-1.5 w-24 overflow-hidden rounded-full bg-teal-50">
+            <span className="absolute inset-y-0 left-0 w-full origin-left bg-teal" style={{ transform: `scaleX(${p.hours7d / maxH})` }} />
           </span>
           <span className="num w-8 text-xs text-ink-soft">{p.hours7d}</span>
         </span>
@@ -96,16 +101,11 @@ function Content() {
   const on = list.filter((p) => p.online).length
   return (
     <Stagger className="space-y-4">
-      <Item className="flex flex-wrap items-baseline gap-x-8 gap-y-2 text-sm text-ink-soft">
-        <span>
-          <AnimatedNumber value={on} className="text-lg text-online" /> menyala
-        </span>
-        <span>
-          <AnimatedNumber value={list.length - on} className="text-lg text-ink" /> mati
-        </span>
-        <span>
-          <AnimatedNumber value={list.filter(tests.tindakan).length} signal="up-bad" className="text-lg text-warn" /> perlu tindakan
-        </span>
+      <Item className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <StatCard value={on} label="PC menyala" sub={`dari ${list.length} PC`} />
+        <StatCard value={list.length - on} label="PC mati" />
+        <StatCard value={list.filter(tests.tindakan).length} label="Perlu tindakan" sub="menyala 24 jam atau lebih" tone="salmon" signal="up-bad" />
+        <StatCard value={list.filter(tests.pelayanan).length} label="PC pelayanan" sub="boleh menyala 24 jam" />
       </Item>
       <Item className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <Seg<F>

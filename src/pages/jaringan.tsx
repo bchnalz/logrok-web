@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react"
-import { AnimatedNumber } from "@/components/bp/animated-number"
 import { DataList, SearchField, type Column } from "@/components/bp/data-list"
 import { PageSkeleton, useSimulatedLoad } from "@/components/bp/loading"
 import { PageHeader } from "@/components/bp/page-header"
 import { Panel } from "@/components/bp/panel"
 import { Item, Stagger } from "@/components/bp/reveal"
+import { StatCard } from "@/components/bp/stat-card"
 import { Seg } from "@/components/bp/seg"
 import { StatusDot, Tag } from "@/components/bp/tone"
 import { matchPc } from "@/components/search-dialog"
@@ -58,20 +58,14 @@ function Content() {
 
   return (
     <Stagger className="space-y-4">
-      <Item className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border bg-line md:grid-cols-4">
+      <Item className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {[
           { l: "Rata-rata ke gateway", v: avg("gatewayMs"), u: "ms", d: 1 },
           { l: "Rata-rata ke server", v: avg("serverMs"), u: "ms", d: 1 },
           { l: "Rata-rata ke internet", v: avgInet, u: "ms", d: 0 },
-          { l: "PC dengan jaringan buruk", v: online.filter(bad).length, u: "PC", d: 0, warn: true },
+          { l: "PC jaringan buruk", v: online.filter(bad).length, u: "PC", d: 0, warn: true },
         ].map((x) => (
-          <div key={x.l} className="bg-paper-raised p-4">
-            <div className="text-xs text-ink-soft">{x.l}</div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <AnimatedNumber value={x.v} format={(n) => fmtDec(n, x.d)} signal={x.warn ? "up-bad" : "none"} className={cn("text-2xl font-medium", x.warn && x.v > 0 && "text-warn")} />
-              <span className="text-xs text-ink-faint">{x.u}</span>
-            </div>
-          </div>
+          <StatCard key={x.l} value={x.v} unit={x.u} label={x.l} format={(n) => fmtDec(n, x.d)} signal={x.warn ? "up-bad" : "none"} tone={x.warn && x.v > 0 ? "salmon" : undefined} />
         ))}
       </Item>
 
@@ -85,7 +79,7 @@ function Content() {
                   {hosts.map((h) => {
                     const pc = list.find((p) => p.hostname === h)
                     return (
-                      <button key={h} type="button" onClick={() => pc && open(pc.mac)} className="rounded-sm border px-2 py-1 hover:border-line-strong hover:bg-ink/5">
+                      <button key={h} type="button" onClick={() => pc && open(pc.mac)} className="rounded-xl border px-2 py-1 hover:border-line-strong hover:bg-teal-50">
                         {h}
                       </button>
                     )

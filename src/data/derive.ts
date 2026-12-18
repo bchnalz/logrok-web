@@ -50,6 +50,8 @@ export function problemsOf(pc: Pc, conflicts: Map<string, string[]>): Problem[] 
   if (pc.online && pc.ram >= 90) add(3, "RAM hampir penuh", `Terpakai ${pc.ram}%`)
   if (pc.online && pc.cpu >= 85) add(2, "CPU tinggi terus", `Rata-rata ${pc.cpu}% beberapa menit terakhir`)
   if (pc.online && pc.net.loss >= 5) add(2, "Paket hilang", `${pc.net.loss}% ke gateway`)
+  if (pc.online && inv.cpuTempC >= 85) add(2, "Suhu CPU tinggi", `${inv.cpuTempC}°C, cek kipas dan debu`)
+  if (inv.osName.includes("Windows 7")) add(1, "Windows 7 tidak didukung", "Sudah tidak mendapat update keamanan")
   if (pc.online && pc.net.linkMbps <= 10) add(3, "Link lambat", `Kartu jaringan tersambung ${pc.net.linkMbps} Mbps`)
   return out.sort((a, b) => a.sev - b.sev)
 }

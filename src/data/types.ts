@@ -36,7 +36,11 @@ export interface Inventory {
   unexpectedShutdown7d: number
   printer: string
   monitor: string
+  monitors: number
   purchaseYear: number
+  warrantyYear: number
+  cpuTempC: number
+  ramSlots: string
 }
 
 export interface NetInfo {
@@ -54,6 +58,10 @@ export interface Pc {
   mac: string
   hostname: string
   unit: string
+  building: string
+  floor: number
+  room: string
+  userName: string
   ip: string
   expectedIp: string
   user: string
@@ -79,7 +87,7 @@ export interface Pc {
   cpuTrace: number[]
 }
 
-export type EventType = "nyala" | "mati" | "ip" | "masalah" | "tiket" | "flashdisk"
+export type EventType = "nyala" | "mati" | "ip" | "masalah" | "tiket" | "flashdisk" | "login" | "update" | "perintah"
 
 export interface LogEvent {
   id: number
@@ -101,6 +109,8 @@ export interface Ticket {
   status: TicketStatus
   officer: string
   note: string
+  priority: "tinggi" | "sedang" | "rendah"
+  category: string
 }
 
 export interface FleetPoint {

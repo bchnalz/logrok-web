@@ -42,9 +42,9 @@ function Pages() {
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] } }}
-        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, transition: { duration: 0.12, ease: "easeIn" } }}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(10px)" }}
+        animate={{ opacity: 1, filter: "blur(0px)", transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] } }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(12px)", scale: 1.02, transition: { duration: 0.16, ease: [0.16, 1, 0.3, 1] } }}
       >
         <Suspense fallback={<PageSkeleton />}>
         <Routes location={location}>
