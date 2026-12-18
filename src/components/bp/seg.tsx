@@ -49,7 +49,7 @@ export function Seg<T extends string>({
               className={cn(
                 "relative flex items-center gap-2 rounded-full text-sm font-semibold transition-colors",
                 fill ? "min-h-10 justify-center px-2 py-1.5 text-center leading-tight" : "h-10 shrink-0 snap-start px-4 whitespace-nowrap",
-                on ? "text-teal" : "text-ink-faint hover:bg-teal-50 hover:text-teal",
+                on ? "text-teal" : fill ? "text-ink-soft hover:text-teal" : "text-ink-faint hover:bg-teal-50 hover:text-teal",
               )}
             >
               {on && (

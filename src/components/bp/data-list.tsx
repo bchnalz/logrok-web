@@ -168,7 +168,7 @@ export function DataList<T>({ rows, columns, rowKey, onOpen, card, empty, defaul
   )
 }
 
-export function SearchField({ value, onChange, placeholder = "Cari nama, IP, MAC, serial, user" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+export function SearchField({ value, onChange, placeholder = "Cari PC, IP, MAC, serial, user" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <label className="relative flex h-11 w-full items-center sm:w-80">
       <Search className="pointer-events-none absolute left-4 size-4 text-ink-faint" aria-hidden />

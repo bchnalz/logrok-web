@@ -10,7 +10,7 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { to: "/", label: "Ringkasan", short: "Ringkasan", icon: LayoutDashboard, primary: true },
+  { to: "/", label: "Ringkasan", short: "Beranda", icon: LayoutDashboard, primary: true },
   { to: "/daya", label: "Online / Offline", short: "Daya", icon: Power, primary: true },
   { to: "/masalah", label: "PC Bermasalah", short: "Masalah", icon: TriangleAlert, primary: true },
   { to: "/tiket", label: "Tiket", short: "Tiket", icon: Ticket, primary: true },

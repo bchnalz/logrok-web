@@ -31,14 +31,14 @@ export function PcDetailHost() {
   if (desktop)
     return (
       <Dialog open={open} onOpenChange={(v) => !v && close()}>
-        <DialogContent className="max-h-[88dvh] gap-0 overflow-y-auto p-0 sm:max-w-3xl">
+        <DialogContent onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus() }} className="max-h-[88dvh] outline-none gap-0 overflow-y-auto p-0 sm:max-w-3xl">
           {shown && <Body pc={shown} />}
         </DialogContent>
       </Dialog>
     )
   return (
     <Sheet open={open} onOpenChange={(v) => !v && close()}>
-      <SheetContent side="bottom" className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-md border-line-strong p-0 pb-[var(--safe-bottom)]">
+      <SheetContent side="bottom" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus() }} className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-3xl border-0 p-0 outline-none pb-[var(--safe-bottom)]">
         <div className="sticky top-0 z-10 flex justify-center bg-popover pt-2 pb-1" aria-hidden>
           <span className="h-1 w-10 rounded-full bg-teal-50" />
         </div>
@@ -102,12 +102,13 @@ function Body({ pc, sheet }: { pc: PcView; sheet?: boolean }) {
       <div className="px-5 pt-3 sm:px-6">
         <Seg<TabKey>
           label="Bagian detail PC"
+          fill
           value={tab}
           onChange={setTab}
           items={[
             { value: "kondisi", label: "Kondisi", count: pc.problems.length },
             { value: "spek", label: "Spesifikasi" },
-            { value: "riwayat", label: "Riwayat 7 hari" },
+            { value: "riwayat", label: "Riwayat" },
           ]}
         />
       </div>
@@ -192,7 +193,7 @@ function Gauge({ label, value, suffix, off, warn = 75, bad = 90, hint }: { label
         )}
       </div>
       <Meter value={off ? 0 : value} warn={warn} bad={bad} className="mt-2" label={label} />
-      {hint && <div className="mt-1.5 truncate text-xs text-ink-faint">{hint}</div>}
+      {hint && <div className="mt-1.5 text-xs leading-snug text-ink-faint">{hint}</div>}
     </div>
   )
 }
@@ -297,8 +298,8 @@ function Riwayat({ pc }: { pc: PcView }) {
   return (
     <div className="space-y-6">
       <div>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="text-sm font-medium">Nyala per jam</h3>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 className="text-sm font-semibold whitespace-nowrap">Nyala per jam</h3>
           <span className="text-xs text-ink-faint">
             <span className="num text-ink-soft">{pc.hours7d}</span> jam dalam 7 hari · terlama <span className="num text-ink-soft">{pc.longestH}</span> jam
           </span>

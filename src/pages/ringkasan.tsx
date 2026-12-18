@@ -18,7 +18,7 @@ import { useData, type PcView } from "@/data/store"
 import type { EventType } from "@/data/types"
 import { fmtAgo, fmtDay, fmtDuration, fmtInt, fmtRupiah, fmtTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { usePcParam } from "@/lib/use-pc"
+import { useMediaQuery, usePcParam } from "@/lib/use-pc"
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -140,8 +140,10 @@ function TodayCard() {
       <ul className="border-t border-line px-5 py-3">
         {buildings.map((x) => (
           <li key={x.b} className="flex items-center gap-2 py-2 text-sm">
-            <span className="font-semibold text-teal">{x.b}</span>
-            <span className="text-ink-faint">{x.total} PC</span>
+            <span className="flex flex-col leading-tight whitespace-nowrap min-[400px]:flex-row min-[400px]:items-baseline min-[400px]:gap-2">
+              <span className="font-semibold text-teal">{x.b}</span>
+              <span className="text-xs text-ink-faint min-[400px]:text-sm">{x.total} PC</span>
+            </span>
             <span className="ml-auto flex gap-1.5">
               <span className="chip bg-mint text-teal">
                 <AnimatedNumber value={x.on} /> nyala
@@ -170,11 +172,21 @@ function FleetChart() {
   const { fleet, list } = useData()
   const [range, setRange] = useState<"24" | "168">("168")
   const data = range === "24" ? fleet.slice(-24) : fleet
+  const wide = useMediaQuery("(min-width: 480px)")
+  // Explicit ticks: day starts (WIB) for 7 days, every few hours for 24 hours; fewer on narrow phones so labels never collide.
+  const ticks = useMemo(() => {
+    const H = 3600_000
+    const wibHour = (ts: number) => Math.floor(((ts + 7 * H) % (24 * H)) / H)
+    const every = range === "24" ? (wide ? 4 : 6) : 1
+    let t = data.filter((d) => (range === "24" ? wibHour(d.ts) % every === 0 : wibHour(d.ts) === 0)).map((d) => d.ts)
+    if (range !== "24" && !wide) t = t.filter((_, i) => i % 2 === 0)
+    return t
+  }, [data, range, wide])
   const peak = Math.max(...data.map((d) => d.online))
   return (
     <Panel
       title="Jumlah PC menyala"
-      meta={range === "24" ? "24 jam terakhir, per jam" : "7 hari terakhir, per jam"}
+      meta={`${range === "24" ? "24 jam terakhir" : "7 hari terakhir"}, per jam · puncak ${peak} PC`}
       action={
         <Seg
           label="Rentang waktu"
@@ -204,12 +216,12 @@ function FleetChart() {
                 dataKey="ts"
                 tickLine={false}
                 axisLine={false}
-                minTickGap={36}
+                ticks={ticks}
+                interval={0}
                 tickFormatter={(v) => (range === "24" ? fmtTime(v) : fmtDay(v))}
-                interval={range === "24" ? 3 : 23}
               />
               <YAxis width={34} tickLine={false} axisLine={false} domain={[0, list.length]} />
-              <ReferenceLine y={peak} stroke="var(--salmon)" strokeDasharray="4 4" label={{ value: `puncak ${peak}`, position: "insideTopRight", fill: "var(--salmon-700)", fontSize: 11, fontWeight: 600 }} />
+              <ReferenceLine y={peak} stroke="var(--salmon)" strokeDasharray="4 4" />
               <ChartTooltip
                 cursor={{ stroke: "var(--line-strong)" }}
                 content={
@@ -381,10 +393,10 @@ function ActionPanel() {
                   <button type="button" onClick={() => open(p.mac)} className="flex w-full items-center gap-3 rounded-xl bg-mint-50 px-3 py-2.5 text-left text-sm transition-colors hover:bg-mint">
                     <Avatar text={p.unit.slice(0, 2)} online={p.online} className="size-9 text-xs" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-bold text-ink">{p.hostname}</span>
+                      <span className="block font-bold whitespace-nowrap text-ink">{p.hostname}</span>
                       <span className="block truncate text-xs text-ink-faint">{p.room}</span>
                     </span>
-                    <span className="tnum shrink-0 text-xs font-semibold text-teal">{fmtDuration(onHours(p, now))}</span>
+                    <span className="tnum w-[4.5rem] shrink-0 text-right text-xs leading-tight font-semibold text-teal min-[400px]:w-auto">{fmtDuration(onHours(p, now))}</span>
                   </button>
                 </li>
               ))}

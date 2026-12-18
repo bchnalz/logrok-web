@@ -106,15 +106,15 @@ function LiveToggle({ compact }: { compact?: boolean }) {
 
 function MobileHeader({ onSearch }: { onSearch: () => void }) {
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-linear-to-r from-mint/90 to-blush/90 px-5 pt-[calc(1rem+var(--safe-top))] pb-3 backdrop-blur lg:hidden">
-      <NavLink to="/" aria-label="Ringkasan">
+    <header className="sticky top-0 z-20 flex items-center gap-2 bg-linear-to-r from-mint/90 to-blush/90 px-4 min-[375px]:px-5 pt-[calc(1rem+var(--safe-top))] pb-3 backdrop-blur lg:hidden">
+      <NavLink to="/" aria-label="Ringkasan" className="min-w-0">
         <Logo />
       </NavLink>
       <button type="button" onClick={onSearch} aria-label="Cari PC" className="ml-auto grid size-9 place-items-center rounded-full bg-white/70 text-teal">
         <Search className="size-4" />
       </button>
       <LiveToggle compact />
-      <span className="grid size-9 place-items-center rounded-full bg-mint text-sm font-bold text-teal ring-2 ring-white" title={OFFICER.name}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-sm font-bold text-teal ring-2 ring-white max-[359px]:hidden" title={OFFICER.name}>
         {OFFICER.name[0]}
       </span>
     </header>
@@ -251,7 +251,7 @@ function TabBar({ pathname }: { pathname: string }) {
 
   useEffect(() => setMore(false), [pathname])
 
-  const pill = (active: boolean) => cn("tab-pill group flex h-11 items-center rounded-full px-3.5", active ? "bg-mint text-teal" : "text-ink-faint hover:text-teal")
+  const pill = (active: boolean) => cn("tab-pill group flex h-11 items-center rounded-full px-2.5 min-[375px]:px-3.5", active ? "bg-mint text-teal" : "text-ink-faint hover:text-teal")
   const label = (text: string, open: boolean) => (
     <span className="tab-label" data-open={open || undefined}>
       <span className="min-w-0 overflow-hidden whitespace-nowrap">
@@ -263,7 +263,7 @@ function TabBar({ pathname }: { pathname: string }) {
   return (
     <>
       <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-30 border-t border-teal/10 bg-white/95 pb-[max(var(--safe-bottom),0.5rem)] backdrop-blur lg:hidden">
-        <ul className="mx-auto flex max-w-md items-center justify-around px-3 pt-2">
+        <ul className="mx-auto flex max-w-md items-center justify-between px-2 pt-2 min-[375px]:justify-around min-[375px]:px-3">
           {primary.map((item) => {
             const active = isActive(item, pathname)
             const count = badges[item.to] ?? 0

@@ -46,7 +46,7 @@ function Content() {
   const avgInet = inet.reduce((s, p) => s + (p.net.internetMs ?? 0), 0) / Math.max(1, inet.length)
 
   const columns: Column<PcView>[] = [
-    { key: "nama", head: "PC", sort: (p) => p.hostname, cell: (p) => <span className="flex items-center gap-2.5"><StatusDot online /><span className="font-medium">{p.hostname}</span></span> },
+    { key: "nama", head: "PC", sort: (p) => p.hostname, cell: (p) => <span className="flex items-center gap-2.5"><StatusDot online /><span className="font-semibold whitespace-nowrap">{p.hostname}</span></span> },
     { key: "ip", head: "IP", sort: (p) => p.ip, cell: (p) => <span className="num text-xs text-ink-soft">{p.ip}</span> },
     { key: "link", head: "Sambungan", sort: (p) => p.net.linkMbps, cell: (p) => <span className={cn("whitespace-nowrap", p.net.linkMbps <= 10 ? "text-warn" : "text-ink-soft")}>{p.net.type} · <span className="num">{p.net.linkMbps}</span> Mbps</span>, hideBelow: "lg" },
     { key: "gw", head: "Gateway", sort: (p) => p.net.gatewayMs, cell: (p) => ms(p.net.gatewayMs, 2), align: "right" },
@@ -79,7 +79,7 @@ function Content() {
                   {hosts.map((h) => {
                     const pc = list.find((p) => p.hostname === h)
                     return (
-                      <button key={h} type="button" onClick={() => pc && open(pc.mac)} className="rounded-xl border px-2 py-1 hover:border-line-strong hover:bg-teal-50">
+                      <button key={h} type="button" onClick={() => pc && open(pc.mac)} className="rounded-full bg-teal-50 px-3 py-1 font-semibold whitespace-nowrap text-teal hover:bg-mint">
                         {h}
                       </button>
                     )
@@ -118,9 +118,9 @@ function Content() {
           empty={q ? <>Tidak ada PC yang cocok dengan “{q}”.</> : "Tidak ada PC di kelompok ini. Jaringan semua PC baik."}
           card={(p) => (
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <StatusDot online />
-                <span className="font-medium">{p.hostname}</span>
+                <span className="font-semibold whitespace-nowrap">{p.hostname}</span>
                 <span className="num ml-auto text-xs text-ink-faint">{p.ip}</span>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 pl-5 text-xs text-ink-soft">

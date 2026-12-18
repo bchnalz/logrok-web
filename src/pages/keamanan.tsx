@@ -74,7 +74,7 @@ function Content() {
                         <li key={p.mac}>
                           <button type="button" onClick={() => open(p.mac)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left hover:bg-teal-50">
                             <StatusDot online={p.online} />
-                            <span className="text-sm font-medium">{p.hostname}</span>
+                            <span className="text-sm font-semibold whitespace-nowrap">{p.hostname}</span>
                             <span className="truncate text-xs text-ink-soft">{c.why(p)}</span>
                           </button>
                         </li>
